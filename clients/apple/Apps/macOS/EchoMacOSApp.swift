@@ -76,15 +76,18 @@ struct EchoMacOSApp: App {
   @NSApplicationDelegateAdaptor(EchoMacOSAppDelegate.self) private var appDelegate
   @State private var authentication = EchoAuthenticationModel(
     baseURL: EchoAPIConfiguration.baseURL(),
-    sessionStore: KeychainSessionStore(service: "com.echo.macos.session")
+    sessionStore: EchoDevelopmentEnvironment.sessionStore(
+      KeychainSessionStore(service: "com.echo.macos.session"))
   )
 
   var body: some Scene {
     WindowGroup {
-      EchoRootView()
+      EchoDevelopmentRoot { EchoRootView() }
         .environment(authentication)
         .frame(minWidth: 960, minHeight: 640)
-        .onOpenURL { EchoDeepLinkRouter.shared.handle($0, apiBaseURL: EchoAPIConfiguration.baseURL()) }
+        .onOpenURL {
+          EchoDeepLinkRouter.shared.handle($0, apiBaseURL: EchoAPIConfiguration.baseURL())
+        }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) {
           EchoDeepLinkRouter.shared.handle($0, apiBaseURL: EchoAPIConfiguration.baseURL())
         }

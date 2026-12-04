@@ -77,7 +77,25 @@ export type {
   EchoPlusInterestTier,
 } from './authClientCore';
 
-let cookieRefreshInFlight: Promise<AuthUserPublic | null> | null = null;
+export type CookieRefreshOutcome =
+  | { status: 'refreshed'; user: AuthUserPublic }
+  | { status: 'invalid' }
+  | { status: 'transient_error' };
+
+let cookieRefreshInFlight: Promise<CookieRefreshOutcome> | null = null;
+let lastCookieRefreshOutcome:
+  | 'refreshed'
+  | 'invalid'
+  | 'transient_error'
+  | null = null;
+
+export function getLastCookieRefreshOutcome():
+  | 'refreshed'
+  | 'invalid'
+  | 'transient_error'
+  | null {
+  return lastCookieRefreshOutcome;
+}
 
 async function postCookieRefreshOnce(): Promise<{
   res: Response;
@@ -94,10 +112,10 @@ async function postCookieRefreshOnce(): Promise<{
   return { res, data };
 }
 
-async function executeCookieRefresh(options?: {
+async function executeCookieRefreshOutcome(options?: {
   /** When true, omit noisy failure logs for “no refresh cookie / logged out” (session probe). */
   quietExpectedNoRefreshCookie?: boolean;
-}): Promise<AuthUserPublic | null> {
+}): Promise<CookieRefreshOutcome> {
   let res: Response;
   let data: Record<string, unknown>;
   try {
@@ -109,7 +127,7 @@ async function executeCookieRefresh(options?: {
           ? { name: error.name, message: error.message }
           : String(error),
     });
-    return null;
+    return { status: 'transient_error' };
   }
   if (
     !res.ok &&
@@ -129,7 +147,7 @@ async function executeCookieRefresh(options?: {
             ? { name: error.name, message: error.message }
             : String(error),
       });
-      return null;
+      return { status: 'transient_error' };
     }
   }
   if (!res.ok) {
@@ -143,13 +161,48 @@ async function executeCookieRefresh(options?: {
         hint: 'Typical causes: 400 REFRESH_TOKEN_REQUIRED (no echo_rt cookie or wrong host), 401 INVALID_REFRESH_TOKEN after logout or rotation race.',
       });
     }
-    return null;
+    if (res.status === 401 || res.status === 400 || res.status === 403) {
+      return { status: 'invalid' };
+    }
+    return { status: 'transient_error' };
   }
   await finalizeAuthSessionResponse(data);
   const user = data.user;
-  if (user && typeof user === 'object') return user as AuthUserPublic;
+  if (user && typeof user === 'object') {
+    return { status: 'refreshed', user: user as AuthUserPublic };
+  }
   echoAuthDebugLog('cookie refresh unexpected body', { url: res.url });
-  return null;
+  return { status: 'transient_error' };
+}
+
+export async function authTryCookieRefreshOutcome(options?: {
+  quietExpectedNoRefreshCookie?: boolean;
+}): Promise<CookieRefreshOutcome> {
+  assertAuthDomainNetworkAllowed();
+  if (!cookieRefreshInFlight) {
+    const run = async (): Promise<CookieRefreshOutcome> => {
+      if (
+        typeof navigator !== 'undefined' &&
+        'locks' in navigator &&
+        navigator.locks &&
+        typeof navigator.locks.request === 'function'
+      ) {
+        return navigator.locks.request('echo_auth_cookie_refresh', () =>
+          executeCookieRefreshOutcome(options),
+        );
+      }
+      return executeCookieRefreshOutcome(options);
+    };
+    cookieRefreshInFlight = run()
+      .then((outcome) => {
+        lastCookieRefreshOutcome = outcome.status;
+        return outcome;
+      })
+      .finally(() => {
+        cookieRefreshInFlight = null;
+      });
+  }
+  return cookieRefreshInFlight;
 }
 
 /**
@@ -160,13 +213,8 @@ async function executeCookieRefresh(options?: {
 export async function authTryCookieRefresh(options?: {
   quietExpectedNoRefreshCookie?: boolean;
 }): Promise<AuthUserPublic | null> {
-  assertAuthDomainNetworkAllowed();
-  if (!cookieRefreshInFlight) {
-    cookieRefreshInFlight = executeCookieRefresh(options).finally(() => {
-      cookieRefreshInFlight = null;
-    });
-  }
-  return cookieRefreshInFlight;
+  const outcome = await authTryCookieRefreshOutcome(options);
+  return outcome.status === 'refreshed' ? outcome.user : null;
 }
 
 export async function authDiscordOAuthStart(): Promise<{
@@ -632,6 +680,7 @@ export async function authPhoneVerify(
  *     and `clearLocalTokens` so login / logout / session swap always refetches.
  */
 const AUTH_FETCH_ME_DEDUPE_MS = 2000;
+let authFetchMeGeneration = 0;
 let authFetchMeInFlight: Promise<{
   user: AuthUserPublic;
   planLimits?: EchoPlanLimitsPublic;
@@ -642,6 +691,7 @@ let authFetchMeCache: {
 } | null = null;
 
 export function invalidateAuthFetchMeCache(): void {
+  authFetchMeGeneration += 1;
   authFetchMeCache = null;
   authFetchMeInFlight = null;
 }
@@ -653,14 +703,17 @@ export async function authFetchMe(): Promise<{
   if (authFetchMeInFlight) return authFetchMeInFlight;
   const cached = authFetchMeCache;
   if (cached && Date.now() < cached.expiresAt) return cached.result;
+  const genAtStart = authFetchMeGeneration;
   const pending: Promise<{
     user: AuthUserPublic;
     planLimits?: EchoPlanLimitsPublic;
   }> = authFetchMeInner().then((result) => {
-    authFetchMeCache = {
-      result,
-      expiresAt: Date.now() + AUTH_FETCH_ME_DEDUPE_MS,
-    };
+    if (authFetchMeGeneration === genAtStart) {
+      authFetchMeCache = {
+        result,
+        expiresAt: Date.now() + AUTH_FETCH_ME_DEDUPE_MS,
+      };
+    }
     return result;
   });
   authFetchMeInFlight = pending;
@@ -683,6 +736,7 @@ async function authFetchMeInner(): Promise<{
   const data = (await parseJson(res)) as Record<string, unknown>;
   if (!res.ok && res.status === 401) {
     /* Anonymous or logged-out users: /me 401 then refresh 400 is normal; avoid dev console spam. */
+    lastCookieRefreshOutcome = null;
     const refreshed = await authTryCookieRefresh({
       quietExpectedNoRefreshCookie: true,
     });
@@ -693,10 +747,18 @@ async function authFetchMeInner(): Promise<{
       });
       return { user: refreshed };
     }
+    const refreshStatus = lastCookieRefreshOutcome;
     echoAuthDebugLog('session recovery failed', {
       userMessage: 'Your saved login could not be verified. Sign in again.',
       hint: 'Verbose auth logging when enabled (dev or non-prod + VITE_ECHO_AUTH_DEBUG).',
+      refreshStatus,
     });
+    if (refreshStatus === 'transient_error') {
+      throw new AuthApiError(503, {
+        code: 'REFRESH_TRANSIENT_FAILURE',
+        message: 'Temporary network error while verifying session.',
+      });
+    }
     /* Probe-only path: do not treat as “session ended” (avoids banner + analytics on every anonymous load).
      * Guard against login/register landing while this cold-start probe is in flight — a stale 401
      * must not wipe the session that was just minted (see client auth invariants doc). */
@@ -763,11 +825,15 @@ export async function authPatchMe(
       body: JSON.stringify({ ...body, diagTraceId: traceId }),
     });
   let res: Response;
+  let refreshOutcomeStatus: 'refreshed' | 'invalid' | 'transient_error' | null =
+    null;
   try {
     res = await doPatch();
     if (res.status === 401) {
       /* Refresh-and-retry parity with `echoFetch` / `authenticatedApiFetch`. */
+      lastCookieRefreshOutcome = null;
       const refreshed = await authTryCookieRefresh();
+      refreshOutcomeStatus = lastCookieRefreshOutcome;
       if (refreshed) res = await doPatch();
     }
   } catch (error) {
@@ -783,10 +849,14 @@ export async function authPatchMe(
   }
   const data = (await parseJson(res)) as Record<string, unknown>;
   if (!res.ok && res.status === 401) {
-    const invalidated = finalizeAuthSession401({
-      authGenAtStart,
-      message: 'Your session expired or is no longer valid. Sign in again.',
-    });
+    const invalidated =
+      refreshOutcomeStatus === 'transient_error'
+        ? false
+        : finalizeAuthSession401({
+            authGenAtStart,
+            message:
+              'Your session expired or is no longer valid. Sign in again.',
+          });
     echoAuthLogRequestFailure('PATCH /auth/me', res, data, {
       willInvalidateSession: invalidated,
     });

@@ -30,12 +30,12 @@ struct EchoServerMembersView: View {
   @State private var showGuests = false
   @State private var isSearching = false
   @State private var searchText = ""
-  @State private var hoveredMemberID: String?
   @FocusState private var searchFieldFocused: Bool
   @State private var kickTarget: EchoServerMember?
   @State private var banTarget: EchoServerMember?
   @State private var timeoutTarget: EchoServerMember?
   @State private var rolesMember: EchoServerMember?
+  @State private var showingServerMessageSearch = false
   @AppStorage("echo.settings.advanced.developerMode") private var developerModeEnabled = false
   /// Presence + privacy-gated last-online from GET `/presence` (web member list).
   @State var presenceByUserID: [String: String] = [:]
@@ -144,6 +144,19 @@ struct EchoServerMembersView: View {
         }
         Button(EchoCopy.string("Cancel"), role: .cancel) {}
       }
+      .sheet(isPresented: $showingServerMessageSearch) {
+        EchoServerMessageSearchView(
+          server: server,
+          channels: model.channels(for: server.id),
+          members: model.members(for: server.id),
+          baseURL: baseURL,
+          userID: model.currentUserID ?? "",
+          initialQuery: searchText,
+          onClose: { showingServerMessageSearch = false }
+        )
+        .environment(auth)
+        .environment(realtime)
+      }
       .memberModerationDialogs(
         kickTarget: $kickTarget,
         banTarget: $banTarget,
@@ -231,26 +244,23 @@ struct EchoServerMembersView: View {
       Text(EchoCopy.string("No matching members")).font(.system(size: 13))
         .foregroundStyle(EchoTheme.Color.ink(0.46)).padding()
     } else {
+      // Flattened LazyVStack (web `flattenMemberListVirtualRows`) — nested
+      // ForEach-in-VStack eagerly built every section and stalled scroll.
+      let rows = flattenedMemberRows
       ScrollView(showsIndicators: false) {
-        LazyVStack(alignment: .leading, spacing: 18) {
-          ForEach(sections) { section in
-            sectionBlock(section)
-          }
-          if guestCount > 0, searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            Button {
-              showGuests.toggle()
-            } label: {
-              Text(
-                showGuests
-                  ? EchoCopy.string("Hide guests")
-                  : EchoCopy.format("Show guests (%d)", guestCount)
-              )
-              .font(.system(size: 11, weight: .medium))
-              .foregroundStyle(EchoTheme.Color.ink(0.48))
+        LazyVStack(alignment: .leading, spacing: 2) {
+          ForEach(rows) { row in
+            switch row {
+            case .header(let section, let isFirst):
+              sectionHeader(section)
+                .padding(.top, isFirst ? 2 : 14)
+            case .member(let member, let colorHex):
+              memberRow(
+                member, roleColor: Color(hex: colorHex) ?? EchoTheme.Color.ink(0.88))
+            case .guestsToggle:
+              guestsToggleRow
+                .padding(.top, 8)
             }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 10)
-            .padding(.top, 4)
           }
         }
         .padding(.horizontal, 4)
@@ -260,23 +270,49 @@ struct EchoServerMembersView: View {
     }
   }
 
-  private func sectionBlock(_ section: EchoMemberListSection) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
-      HStack(spacing: 6) {
-        EchoRoleIconMark(
-          iconURL: section.roleIconURL, colorHex: section.colorHex, size: 10,
-          baseURL: baseURL, accessToken: accessToken)
-        Text(sectionHeaderTitle(section))
-          .font(.system(size: 11, weight: .semibold))
-          .tracking(0.8)
-          .foregroundStyle(Color(hex: section.colorHex) ?? EchoTheme.Color.ink(0.42))
-      }
-      .padding(.horizontal, 8)
-      .padding(.bottom, 4)
-      ForEach(section.members) { member in
-        memberRow(member, roleColor: Color(hex: section.colorHex) ?? EchoTheme.Color.ink(0.88))
+  private var flattenedMemberRows: [MemberListFlatRow] {
+    var rows: [MemberListFlatRow] = []
+    rows.reserveCapacity(sections.reduce(0) { $0 + $1.members.count + 1 } + 1)
+    for (index, section) in sections.enumerated() {
+      rows.append(.header(section, isFirst: index == 0))
+      for member in section.members {
+        rows.append(.member(member, colorHex: section.colorHex))
       }
     }
+    if guestCount > 0, searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      rows.append(.guestsToggle)
+    }
+    return rows
+  }
+
+  private func sectionHeader(_ section: EchoMemberListSection) -> some View {
+    HStack(spacing: 6) {
+      EchoRoleIconMark(
+        iconURL: section.roleIconURL, colorHex: section.colorHex, size: 10,
+        baseURL: baseURL, accessToken: accessToken)
+      Text(sectionHeaderTitle(section))
+        .font(.system(size: 11, weight: .semibold))
+        .tracking(0.8)
+        .foregroundStyle(Color(hex: section.colorHex) ?? EchoTheme.Color.ink(0.42))
+    }
+    .padding(.horizontal, 8)
+    .padding(.bottom, 4)
+  }
+
+  private var guestsToggleRow: some View {
+    Button {
+      showGuests.toggle()
+    } label: {
+      Text(
+        showGuests
+          ? EchoCopy.string("Hide guests")
+          : EchoCopy.format("Show guests (%d)", guestCount)
+      )
+      .font(.system(size: 11, weight: .medium))
+      .foregroundStyle(EchoTheme.Color.ink(0.48))
+    }
+    .buttonStyle(.plain)
+    .padding(.horizontal, 10)
   }
 
   private var membersSearchField: some View {
@@ -285,11 +321,18 @@ struct EchoServerMembersView: View {
         .font(.system(size: 14, weight: .semibold))
         .foregroundStyle(EchoTheme.Color.ink(0.42))
         .allowsHitTesting(false)
-      TextField(EchoCopy.string("Search"), text: $searchText)
+      TextField(EchoCopy.format("Search %@", server.name), text: $searchText)
         .focused($searchFieldFocused)
         .textFieldStyle(.plain)
         .font(.system(size: 14, weight: .regular, design: .rounded))
         .foregroundStyle(EchoTheme.Color.fg)
+        .onSubmit {
+          #if os(macOS)
+            // Members panel is the desktop search surface (web members SearchBar) —
+            // Enter opens the full server message search with the typed query.
+            openServerMessageSearch()
+          #endif
+        }
       if !searchText.isEmpty {
         Button {
           searchText = ""
@@ -324,77 +367,89 @@ struct EchoServerMembersView: View {
   }
 
   private func memberRow(_ member: EchoServerMember, roleColor: Color) -> some View {
-    let hovered = hoveredMemberID == member.userID
     let timedOut = isTimedOut(member)
     let speaking = speakingIDs.contains(where: { EchoUserIdentity.matches($0, member.userID) })
-    let row = HStack(spacing: 10) {
-      ZStack {
-        EchoMediaImage(
-          source: member.avatarURL, baseURL: baseURL, accessToken: accessToken
-        ) {
-          EchoGeneratedAvatar(name: member.name, seed: member.userID)
-        }
-        .frame(width: 32, height: 32)
-        .clipShape(Circle())
-        if speaking {
-          Circle()
-            .stroke(EchoTheme.Color.signInBlue, lineWidth: 2)
-            .frame(width: 36, height: 36)
-        }
-      }
-      .frame(width: 32, height: 32)
-      VStack(alignment: .leading, spacing: 1) {
-        HStack(spacing: 4) {
-          Text(member.name)
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(timedOut ? EchoTheme.Color.ink(0.45) : roleColor)
-            .lineLimit(1)
-          if isOwner(member) {
-            Image(systemName: "crown.fill")
-              .font(.system(size: 9, weight: .bold))
-              .foregroundStyle(EchoTheme.Color.ownerCrown)
-          }
-          if timedOut {
-            Text(EchoCopy.string("Timed out"))
-              .font(.system(size: 9, weight: .bold))
-              .foregroundStyle(EchoTheme.Color.presenceIdle)
-              .padding(.horizontal, 5)
-              .padding(.vertical, 1)
-              .background(EchoTheme.Color.presenceIdle.opacity(0.16), in: Capsule())
-          }
-        }
-        if let subtitle = subtitle(member) {
-          Text(subtitle)
-            .font(.system(size: 11))
-            .foregroundStyle(EchoTheme.Color.ink(0.42))
-            .lineLimit(1)
-        }
-      }
-      Spacer(minLength: 0)
-    }
-    .padding(.horizontal, 8)
-    .padding(.vertical, 6)
-    .background(
-      RoundedRectangle(cornerRadius: 8, style: .continuous)
-        .fill(hovered ? EchoTheme.Color.ink(0.07) : Color.clear)
-    )
-    .contentShape(Rectangle())
-
+    let presence = presenceByUserID[member.userID]
+    let isSelected = selectedMember.map { EchoUserIdentity.matches($0.userID, member.userID) } ?? false
     return Button {
       selectedMember = member
     } label: {
-      row
+      HStack(spacing: 10) {
+        ZStack(alignment: .bottomTrailing) {
+          EchoMediaImage(
+            source: member.avatarURL, baseURL: baseURL, accessToken: accessToken
+          ) {
+            EchoGeneratedAvatar(name: member.name, seed: member.userID)
+          }
+          .frame(width: 32, height: 32)
+          .clipShape(Circle())
+          if speaking {
+            Circle()
+              .stroke(EchoTheme.Color.signInBlue, lineWidth: 2)
+              .frame(width: 36, height: 36)
+          }
+          // Presence stays on the avatar — never beside the name/crown.
+          if let presence, !presence.isEmpty {
+            EchoPresenceIndicator(
+              status: presence, size: 10, borderColor: EchoTheme.Color.canvas, showsHalo: true
+            )
+            .offset(x: 1, y: 1)
+          }
+        }
+        .frame(width: 32, height: 32)
+        VStack(alignment: .leading, spacing: 1) {
+          HStack(spacing: 4) {
+            Text(member.name)
+              .font(.system(size: 13, weight: .semibold))
+              .foregroundStyle(timedOut ? EchoTheme.Color.ink(0.45) : roleColor)
+              .lineLimit(1)
+              .layoutPriority(1)
+            if isOwner(member) {
+              Image(systemName: "crown.fill")
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(EchoTheme.Color.ownerCrown)
+                .fixedSize()
+                .accessibilityLabel(EchoCopy.string("Server owner"))
+            }
+            if timedOut {
+              Text(EchoCopy.string("Timed out"))
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(EchoTheme.Color.presenceIdle)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 1)
+                .background(EchoTheme.Color.presenceIdle.opacity(0.16), in: Capsule())
+                .fixedSize()
+            }
+          }
+          if let subtitle = subtitle(member) {
+            Text(subtitle)
+              .font(.system(size: 11))
+              .foregroundStyle(EchoTheme.Color.ink(0.42))
+              .lineLimit(1)
+          }
+        }
+        Spacer(minLength: 0)
+      }
+      .padding(.horizontal, 8)
+      .padding(.vertical, 5)
+      .frame(minHeight: 40, alignment: .leading)
+      .echoPointerHoverFill(
+        isSelected: isSelected,
+        selectedFill: EchoTheme.Color.ink(0.09),
+        hoverFill: EchoTheme.Color.ink(0.07),
+        idleFill: Color.clear,
+        cornerRadius: 8
+      )
+      .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .onHover { hovering in
-      hoveredMemberID = hovering ? member.userID : nil
-    }
     .contextMenu { memberContextMenu(member) }
     #if os(macOS)
+      // Anchor to the clicked row (web popout placement). Content mounts only while open.
       .popover(
         isPresented: Binding(
-          get: { presentsAsSidebar && selectedMember?.id == member.id },
-          set: { if !$0, selectedMember?.id == member.id { selectedMember = nil } }
+          get: { presentsAsSidebar && isSelected },
+          set: { if !$0, isSelected { selectedMember = nil } }
         ),
         arrowEdge: .leading
       ) {
@@ -509,6 +564,10 @@ struct EchoServerMembersView: View {
       userID: member.userID, name: member.name, username: member.username)
   }
 
+  private func openServerMessageSearch() {
+    showingServerMessageSearch = true
+  }
+
   private func openMessage(_ member: EchoServerMember) async {
     let token = (try? await auth.ensureAccessToken()) ?? accessToken ?? ""
     let channelID: String
@@ -529,87 +588,4 @@ struct EchoServerMembersView: View {
     )
   }
 
-}
-
-extension View {
-  @ViewBuilder
-  fileprivate func membersToolbarFlatStyle() -> some View {
-    #if os(iOS)
-      self.buttonStyle(.borderless)
-    #else
-      self.buttonStyle(.plain)
-    #endif
-  }
-
-  func memberModerationDialogs(
-    kickTarget: Binding<EchoServerMember?>,
-    banTarget: Binding<EchoServerMember?>,
-    timeoutTarget: Binding<EchoServerMember?>,
-    server: EchoServerSummary,
-    model: EchoServersModel
-  ) -> some View {
-    let caps = model.capabilities(for: server.id)
-    return self
-      .confirmationDialog(
-        EchoCopy.string("Kick member?"),
-        isPresented: Binding(
-          get: { kickTarget.wrappedValue != nil },
-          set: { if !$0 { kickTarget.wrappedValue = nil } }
-        ),
-        titleVisibility: .visible,
-        presenting: kickTarget.wrappedValue
-      ) { member in
-        Button(EchoCopy.string("Kick"), role: .destructive) {
-          Task { await model.kick(server: server, member: member) }
-        }
-        Button(EchoCopy.string("Cancel"), role: .cancel) {}
-      } message: { member in
-        Text(EchoCopy.format("Remove %@ from %@?", member.name, server.name))
-      }
-      .sheet(item: banTarget) { member in
-        EchoModerationActionSheet(
-          action: .ban,
-          member: member,
-          server: server,
-          canDeleteRecentMessages: caps.canManageMessages,
-          onCancel: { banTarget.wrappedValue = nil },
-          onConfirmTimeout: { _ in },
-          onConfirmBan: { duration, reason, deleteHours in
-            banTarget.wrappedValue = nil
-            Task {
-              await model.ban(
-                server: server,
-                member: member,
-                durationMinutes: duration,
-                reason: reason,
-                deleteRecentMessagesHours: deleteHours)
-            }
-          }
-        )
-      }
-      .sheet(item: timeoutTarget) { member in
-        EchoModerationActionSheet(
-          action: .timeout,
-          member: member,
-          server: server,
-          onCancel: { timeoutTarget.wrappedValue = nil },
-          onConfirmTimeout: { minutes in
-            timeoutTarget.wrappedValue = nil
-            Task { await model.timeout(server: server, member: member, minutes: minutes) }
-          },
-          onConfirmBan: { _, _, _ in }
-        )
-      }
-      .alert(
-        EchoCopy.string("Couldn’t update member"),
-        isPresented: Binding(
-          get: { model.memberActionErrorMessage != nil },
-          set: { if !$0 { model.clearMemberActionError() } }
-        )
-      ) {
-        Button(EchoCopy.string("OK"), role: .cancel) { model.clearMemberActionError() }
-      } message: {
-        Text(model.memberActionErrorMessage ?? "")
-      }
-  }
 }

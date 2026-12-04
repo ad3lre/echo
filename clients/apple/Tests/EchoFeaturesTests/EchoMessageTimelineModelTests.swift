@@ -378,6 +378,7 @@ private final class StubTimelineLoading: EchoMessageTimelineLoading, @unchecked 
     currentUserID _: String?,
     before _: String?,
     after: String?,
+    around _: String?,
     limit _: Int
   ) async throws -> EchoMessagePage {
     loadCount += 1

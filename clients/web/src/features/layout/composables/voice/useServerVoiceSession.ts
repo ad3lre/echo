@@ -2343,6 +2343,11 @@ export function useServerVoiceSession(deps: {
     channelId: string,
     forceE2ee = false,
   ) {
+    const { isGuildVoiceE2eeFeatureEnabled } =
+      await import('@/features/voice/voiceE2eeFeatureFlags');
+    if (!isGuildVoiceE2eeFeatureEnabled()) {
+      return { mediaKey: null, senderDeviceId: '' };
+    }
     const token = authSession.accessToken?.trim() ?? '';
     const uid = currentUser.value?.id?.trim() ?? '';
     if (!token || !uid) return { mediaKey: null, senderDeviceId: '' };

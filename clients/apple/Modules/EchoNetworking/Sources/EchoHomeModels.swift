@@ -99,10 +99,13 @@ public struct EchoHomeSnapshot: Equatable, Sendable {
 public struct EchoMessagePage: Equatable, Sendable {
   public let messages: [EchoMessage]
   public let hasMoreBefore: Bool
+  /// True after an `around` jump when newer rows may still exist (web loadAround).
+  public let hasMoreAfter: Bool
 
-  public init(messages: [EchoMessage], hasMoreBefore: Bool) {
+  public init(messages: [EchoMessage], hasMoreBefore: Bool, hasMoreAfter: Bool = false) {
     self.messages = messages
     self.hasMoreBefore = hasMoreBefore
+    self.hasMoreAfter = hasMoreAfter
   }
 }
 

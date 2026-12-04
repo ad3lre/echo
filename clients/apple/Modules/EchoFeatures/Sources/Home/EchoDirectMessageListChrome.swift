@@ -37,8 +37,6 @@ struct EchoDirectMessageList: View {
   /// Workspace “Going” RSVP cards (web `GuildEventActivityStrip`).
   var guildEventActivityCards: [EchoGuildEventActivityCard] = []
   var onOpenGuildEvent: ((EchoGuildEventActivityCard) -> Void)? = nil
-  /// Desktop: collapse the DM inbox column (web `b10.dm.collapsePanel`).
-  var onCollapse: (() -> Void)? = nil
   @State private var hasScrolled = false
   @Environment(EchoDisplayPreferences.self) private var displayPrefs
   @Environment(\.colorScheme) private var colorScheme
@@ -95,19 +93,6 @@ struct EchoDirectMessageList: View {
             onOpenInbox()
           }
         )
-
-        #if os(macOS)
-          if let onCollapse {
-            EchoHomeActionButton(
-              systemName: "sidebar.leading",
-              accessibilityLabel: EchoCopy.string("Collapse messages"),
-              action: {
-                if onConsumeKeyboardTap() { return }
-                onCollapse()
-              }
-            )
-          }
-        #endif
       }
       .padding(.horizontal, socialChromeInset)
       .padding(.top, 10)

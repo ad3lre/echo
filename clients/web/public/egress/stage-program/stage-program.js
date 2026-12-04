@@ -50,7 +50,12 @@
     try {
       const o = JSON.parse(metadata);
       const pfp = o?.pfp;
-      return typeof pfp === 'string' && pfp.trim() ? pfp.trim() : undefined;
+      if (typeof pfp !== 'string' || !pfp.trim()) return undefined;
+      const trimmed = pfp.trim();
+      if (trimmed.startsWith('/')) return trimmed;
+      const u = new URL(trimmed);
+      if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+      return undefined;
     } catch {
       return undefined;
     }

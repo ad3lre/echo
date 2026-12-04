@@ -12,6 +12,7 @@ import {
   vcActivityJoinLabel,
   vcActivityPresenceKindToPhase,
 } from '@/features/voice/vcActivityJoin';
+import { isVcActivitiesFeatureEnabled } from '@/features/voice/vcActivityFeatureToggle';
 import type {
   VcActivityPresenceKind,
   VcActivityUiPhase,
@@ -36,6 +37,7 @@ export function useProfileOngoingVcActivity(
   const layoutLeft = inject(LAYOUT_LEFT_CHROME_KEY, null);
 
   return computed(() => {
+    if (!isVcActivitiesFeatureEnabled) return null;
     const rawId = toValue(userId);
     const uid = typeof rawId === 'string' ? rawId.trim() : '';
     const primaryVoice = voiceActivities.value[0] ?? null;

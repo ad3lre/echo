@@ -56,6 +56,7 @@ import { ensureEchoBrandFavicon } from '@/features/layout/boot/ensureEchoBrandFa
 import { prefetchAppLayoutChunk } from '@/features/layout/boot/appLayoutChunkPrefetch';
 import { reportClientEnvironmentOnce } from '@/observability/reportClientEnvironment';
 import { initPerfHarness } from '@/observability/perfHarness';
+import '@/features/settings/bootUiShellRedirect';
 
 initPerfHarness();
 
@@ -424,6 +425,5 @@ function renderBootstrapFatalFallback(error: unknown) {
 void bootstrap().catch((error: unknown) => {
   renderBootstrapFatalFallback(error);
 });
-
 // Emoji search prebuild loads lazily via ensureEmojiSearchPrebuildLoaded() (picker / : autocomplete)
 // so /emoji-search-index.json is not on the initial critical path (Lighthouse LCP).

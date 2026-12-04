@@ -143,7 +143,10 @@ Think of the controller as a **traffic manager**, not a decision maker.
 ## Native Apple client
 
 `clients/apple/` is SwiftUI-only and independent of `clients/web/`. Keep Apps/
-thin; put shared logic in Modules/. Before merging Apple changes, run
+thin; put shared logic in Modules/. Use the [Apple development kit](../development/apple-devkit.md)
+for reproducible scenarios, verified build identities, and runtime/profiling evidence.
+Apple-specific agent instructions live in [`clients/apple/AGENTS.md`](../../clients/apple/AGENTS.md).
+Before merging Apple changes, run
 `bun run apple:maintainability` (LOC ceilings, theme-only color literals, module
 import direction). Details: [`clients/apple/README.md`](../../clients/apple/README.md).
 

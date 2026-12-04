@@ -46,6 +46,8 @@ final class EchoHomeModel {
   private(set) var guildEventActivityCards: [EchoGuildEventActivityCard] = []
   /// Pending DM message requests (web Messages rail `Message requests`).
   var messageRequests: [EchoMessageRequest] = []
+  /// True after the first message-requests fetch finishes (success or failure).
+  var messageRequestsLoaded = false
   var messageRequestError: String?
   var respondingMessageRequestIDs = Set<String>()
   private var hasLoaded = false

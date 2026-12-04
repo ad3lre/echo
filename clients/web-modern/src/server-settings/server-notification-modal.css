@@ -1,0 +1,107 @@
+.snm-modal {
+  width: min(440px, 100%);
+  padding: 22px 22px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-glass, #1c1f2a);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--ink);
+  animation: cs-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme='light'] .snm-modal {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: #ffffff;
+}
+
+.snm-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.snm-body {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.snm-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.snm-option {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.snm-option:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.snm-option.is-active {
+  background: color-mix(in srgb, var(--accent, #5865f2) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent, #5865f2) 28%, transparent);
+}
+
+.snm-option-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.snm-option.is-active .snm-option-icon {
+  color: var(--ink);
+}
+
+.snm-option-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.snm-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.snm-option-copy strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.snm-option-copy span {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.snm-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

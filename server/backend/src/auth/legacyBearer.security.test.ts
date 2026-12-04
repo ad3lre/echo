@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import jwt from 'jsonwebtoken';
 import Fastify from 'fastify';
 import type { FastifyBaseLogger } from 'fastify';
-import type { Handshake } from 'socket.io/dist/socket-types';
+import type { Socket } from 'socket.io';
+
+type Handshake = Socket['handshake'];
 function stub(path: string, exports: object): void {
   require.cache[require.resolve(path)] = { exports } as NodeModule;
 }

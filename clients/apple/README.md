@@ -52,6 +52,17 @@ Feature UI stays in `Modules/EchoFeatures`; `Apps/` only wires dependencies and
 selects platform presentation. Do not copy Vue stores, components, or Tauri
 commands into this directory.
 
+## Development kit
+
+Use `bun run apple:dev -- doctor` to inspect the toolchain, `scenarios` to list
+local component fixtures, and `launch --scenario controls` to build and run one.
+`status` verifies runtime identity; `capture` and `profile` retain diagnostic
+evidence. `test` runs the existing package tests and guards with structured logs.
+
+See the [development kit guide](../../docs/development/apple-devkit.md) for
+macOS/iOS commands, Debug-only probes, extending scenarios, and the agent
+verification workflow. See [AGENTS.md](AGENTS.md) before Apple changes.
+
 ## Open and verify
 
 Requirements: Xcode 26.5 or newer and [XcodeGen](https://github.com/yonaskolb/XcodeGen).

@@ -74,13 +74,26 @@ public enum EchoHTTPClient {
     }
   }
 
+  private static func isIdempotentRequest(_ request: URLRequest) -> Bool {
+    let method = (request.httpMethod ?? "GET").uppercased()
+    if method == "GET" || method == "HEAD" || method == "OPTIONS" || method == "PUT" {
+      return true
+    }
+    if request.value(forHTTPHeaderField: "Idempotency-Key") != nil
+      || request.value(forHTTPHeaderField: "X-Idempotency-Key") != nil
+    {
+      return true
+    }
+    return false
+  }
+
   public static func data(for request: URLRequest, session: URLSession) async throws -> (
     Data, URLResponse
   ) {
     do {
       return try await session.data(for: request)
     } catch {
-      guard isTransientConnectivityFailure(error) else { throw error }
+      guard isTransientConnectivityFailure(error), isIdempotentRequest(request) else { throw error }
       try await Task.sleep(for: .milliseconds(500))
       return try await session.data(for: request)
     }

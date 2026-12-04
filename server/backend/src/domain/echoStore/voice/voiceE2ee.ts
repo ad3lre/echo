@@ -47,6 +47,7 @@ export async function getEchoChannelVoiceE2eeEnabled(
   serverId: string,
   channelId: string,
 ): Promise<boolean> {
+  if (!config.guildVoiceE2eeEnabled) return false;
   try {
     const r = await pool.query(
       `

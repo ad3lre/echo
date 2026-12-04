@@ -7,6 +7,11 @@ vi.mock('@/features/auth/passkeyWebCeremony', () => ({
   prefetchPasskeyLoginOptions: vi.fn(),
 }));
 
+vi.mock('@/features/voice/vcActivityFeatureToggle', () => ({
+  ENABLE_EXPERIMENTAL_VC_ACTIVITIES: true,
+  isVcActivitiesFeatureEnabled: true,
+}));
+
 function mountChrome() {
   let chrome!: ReturnType<typeof useAppLayoutLayoutChrome>;
   const app = createApp(

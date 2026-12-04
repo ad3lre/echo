@@ -1,5 +1,27 @@
 import Foundation
 
+/// Native counterpart of web `vcActivityFeatureToggle.ts`:
+/// `import.meta.env.DEV && ENABLE_EXPERIMENTAL_VC_ACTIVITIES`.
+/// Flip `enableExperimentalVcActivities` together with the web constant; release builds
+/// never expose Activities.
+enum EchoExperimentalVcActivities {
+  static let enableExperimentalVcActivities = false
+
+  #if DEBUG
+  /// Package tests temporarily force Activities on without flipping the product constant.
+  static var testingOverride: Bool?
+  #endif
+
+  static var isEnabled: Bool {
+    #if DEBUG
+      if let testingOverride { return testingOverride }
+      return enableExperimentalVcActivities
+    #else
+      false
+    #endif
+  }
+}
+
 /// Guild VC activities the Apple client can open. Mirrors the web catalog
 /// (`server/activities/cores/vcActivityCatalog.ts`, `vcActivityTypes.ts`); only YouTube,
 /// the third-party iframe embeds, Watch Together (follower + Echo+ host), Tic-Tac-Toe / Hangman /
@@ -30,7 +52,8 @@ enum EchoVcActivity: String, CaseIterable, Identifiable, Sendable {
 
   /// Activities shown in the picker (web `isEchoVcActivityLibraryVisible`).
   static var libraryVisible: [EchoVcActivity] {
-    allCases.filter {
+    guard EchoExperimentalVcActivities.isEnabled else { return [] }
+    return allCases.filter {
       switch $0 {
       case .youtube: youtubeIntegrationEnabled
       case .watchTogether: EchoWatchTogether.isEnabled

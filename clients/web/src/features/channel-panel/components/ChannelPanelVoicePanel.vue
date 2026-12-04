@@ -5,6 +5,7 @@ import { iconsCritical as icons } from '@/assets/iconsCritical';
 import { LAYOUT_CHAT_SURFACE_KEY } from '@/features/layout/layoutInjectionKeys';
 import VoiceChannelUserLimitBadge from '@/features/voice/VoiceChannelUserLimitBadge.vue';
 import type { VoiceChannelUserLimitUi } from '@/features/voice/voiceChannelUserLimit';
+import { isVcActivitiesFeatureEnabled } from '@/features/voice/vcActivityFeatureToggle';
 
 const props = defineProps<{
   currentVoiceChannelId: string | null;
@@ -449,6 +450,7 @@ function formatBitrate(kbps: number): string {
             class="vc-panel-header-actions flex shrink-0 items-start gap-0.5"
           >
             <button
+              v-if="isVcActivitiesFeatureEnabled"
               type="button"
               class="vc-activities-btn shrink-0"
               :title="echoT('b08.vcPanel.activities')"

@@ -284,10 +284,16 @@ struct EchoProfileAvatar: View {
     rimColor ?? displayPrefs.canvas(colorScheme: colorScheme)
   }
 
+  private var hasPresence: Bool {
+    !(presenceStatus?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+  }
+
   var body: some View {
     // Presence must overlay the circle bounds — not the shadow. Shadow after
     // the badge was expanding layout and parking the dot under the avatar.
+    // Pin to a square so sibling chrome (owner crown, badges) cannot shift the dot.
     avatarImage
+      .aspectRatio(1, contentMode: .fit)
       .overlay {
         if rimWidth > 0 {
           Circle()
@@ -296,7 +302,7 @@ struct EchoProfileAvatar: View {
         }
       }
       .overlay(alignment: .bottomTrailing) {
-        if presenceStatus != nil {
+        if hasPresence {
           EchoPresenceIndicator(
             status: presenceStatus,
             size: presenceSize,
@@ -308,6 +314,7 @@ struct EchoProfileAvatar: View {
           .allowsHitTesting(false)
         }
       }
+      .compositingGroup()
       .echoShadow(color: .black.opacity(0.32), radius: 14, y: 8)
   }
 

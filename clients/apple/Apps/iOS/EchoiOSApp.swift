@@ -88,15 +88,17 @@ struct EchoiOSApp: App {
   @UIApplicationDelegateAdaptor(EchoiOSAppDelegate.self) private var appDelegate
   @State private var authentication = EchoAuthenticationModel(
     baseURL: EchoAPIConfiguration.baseURL(),
-    sessionStore: KeychainSessionStore()
+    sessionStore: EchoDevelopmentEnvironment.sessionStore(KeychainSessionStore())
   )
 
   var body: some Scene {
     WindowGroup {
-      EchoRootView()
+      EchoDevelopmentRoot { EchoRootView() }
         .environment(authentication)
         // Universal links (`applinks:chat-echo.com`): invites, channels, explore.
-        .onOpenURL { EchoDeepLinkRouter.shared.handle($0, apiBaseURL: EchoAPIConfiguration.baseURL()) }
+        .onOpenURL {
+          EchoDeepLinkRouter.shared.handle($0, apiBaseURL: EchoAPIConfiguration.baseURL())
+        }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) {
           EchoDeepLinkRouter.shared.handle($0, apiBaseURL: EchoAPIConfiguration.baseURL())
         }

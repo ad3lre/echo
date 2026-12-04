@@ -727,7 +727,8 @@ export function mentionsUser(
       (mention) =>
         mention.kind === 'user' &&
         (mention.userId === userId ||
-          mention.label.toLowerCase() === username.toLowerCase()),
+          (!mention.userId &&
+            mention.label.toLowerCase() === username.toLowerCase())),
     )
   ) {
     return true;
@@ -1273,21 +1274,23 @@ export function parseMessageContent(
   // Only convert plain `#name` segments to styled channel mentions if the message
   // actually contains a channel mention entity with the same label. This prevents
   // styling arbitrary `#words` as channels when the channel doesn't exist.
-  const channelNameSegment = '[a-zA-Z0-9_\\-]+(?:\\s+[a-zA-Z0-9_\\-]+){0,12}';
-  const channelRefRe = new RegExp(
-    `>([^<]*?)#(${channelNameSegment})([^<]*?)<`,
-    'g',
-  );
   const channelLabels = new Set<string>(
     (mentions ?? [])
       .filter((m) => m.kind === 'channel')
       .map((m) => m.label.toLowerCase()),
   );
-  rawHtml = rawHtml.replace(channelRefRe, (_, before, name, after) => {
-    if (!channelLabels.has(name.toLowerCase()))
-      return `>${before}#${escapeForHighlight(name)}${after}<`;
-    return `>${before}<span class="mention mention--channel">#${escapeForHighlight(name)}</span>${after}<`;
-  });
+  if (channelLabels.size > 0) {
+    const channelNameSegment = '[a-zA-Z0-9_\\-]+(?:\\s+[a-zA-Z0-9_\\-]+){0,12}';
+    const channelRefRe = new RegExp(
+      `>([^<]*?)#(${channelNameSegment})([^<]*?)<`,
+      'g',
+    );
+    rawHtml = rawHtml.replace(channelRefRe, (_, before, name, after) => {
+      if (!channelLabels.has(name.toLowerCase()))
+        return `>${before}#${escapeForHighlight(name)}${after}<`;
+      return `>${before}<span class="mention mention--channel">#${escapeForHighlight(name)}</span>${after}<`;
+    });
+  }
 
   rawHtml = collapseNestedChannelMentionSpans(rawHtml);
   rawHtml = unshieldMentionSpanSlots(rawHtml, mentionSlots);

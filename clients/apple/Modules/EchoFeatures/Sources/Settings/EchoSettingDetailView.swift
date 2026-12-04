@@ -49,6 +49,7 @@ struct EchoSettingDetailView: View {
   @AppStorage("echo.settings.advanced.developerMode") private var developerModeEnabled = false
   @AppStorage("echo.settings.advanced.bugHunter") private var bugHunterEnabled = false
   @AppStorage("echo.settings.advanced.diagnostics") private var diagnosticsEnabled = false
+  @AppStorage(EchoExperimentalFeatures.storageKey) private var experimentalFeaturesEnabled = false
   @State var model: EchoSettingDetailModel
   @State var showDeleteConfirmation = false
   @State var showPasswordSheet = false
@@ -483,23 +484,21 @@ struct EchoSettingDetailView: View {
           EchoDetailSection(title: EchoCopy.string("Developer")) {
             EchoSettingToggle(
               title: EchoCopy.string("Developer Mode"),
-              subtitle: EchoCopy.string(
-                "Show internal Echo IDs and developer tools on this device only"),
+              subtitle: EchoCopy.string("Show internal Echo IDs on this device only"),
               icon: "hammer.fill", tint: .purple, isOn: $developerModeEnabled)
             EchoSettingToggle(
               title: EchoCopy.string("Bug Hunter"),
-              subtitle: EchoCopy.string(
-                "Record detailed technical activity for troubleshooting on this device"),
+              subtitle: EchoCopy.string("Record technical activity for troubleshooting"),
               icon: "ladybug.fill", tint: .orange, isOn: $bugHunterEnabled)
             EchoSettingToggle(
               title: EchoCopy.string("Verbose diagnostics"),
               subtitle: EchoCopy.string("Capture extra information for troubleshooting"),
               icon: "stethoscope", tint: .gray, isOn: $diagnosticsEnabled)
-            EchoCopy.text(
-              "Developer Mode and Bug Hunter are device-only options. Bug Hunter keeps a bounded, privacy-safe trace in memory and clears it when disabled."
-            )
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            EchoSettingToggle(
+              title: EchoCopy.string("Experimental features"),
+              subtitle: EchoCopy.string(
+                "Show unfinished surfaces like Tickets and Self-assignable Roles"),
+              icon: "flask.fill", tint: .teal, isOn: $experimentalFeaturesEnabled)
           }
         case .discord, .google, .youtube:
           externalLinkSection(model: model)

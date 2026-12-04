@@ -7,6 +7,7 @@ import {
   WATCH_TOGETHER_VC_ACTIVITY_ENABLED,
   YOUTUBE_INTEGRATION_ENABLED,
 } from '@shared/integrationKillSwitches';
+import { isVcActivitiesFeatureEnabled } from '@/features/voice/vcActivityFeatureToggle';
 
 const props = withDefaults(
   defineProps<{
@@ -18,6 +19,7 @@ const props = withDefaults(
 );
 
 const visibleKinds = computed(() => {
+  if (!isVcActivitiesFeatureEnabled) return [];
   let kinds = props.kinds;
   if (!YOUTUBE_INTEGRATION_ENABLED) {
     kinds = kinds.filter((k) => k !== 'youtube');

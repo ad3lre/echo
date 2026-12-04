@@ -15,7 +15,7 @@ import {
   type DmCallSocketSubmitters,
 } from '../dm/useAppLayoutDmCalls';
 import { useAppLayoutShellVoice } from '../voice/useAppLayoutShellVoice';
-import { DM_VOICE_E2EE_ENABLED } from '@/config';
+import { isDmVoiceE2eeFeatureEnabled } from '@/features/voice/voiceE2eeFeatureFlags';
 // `voiceE2eePrepare` pulls in the libsignal crypto stack (~780 KB raw); it is
 // dynamically imported at the call site below so that stack stays off the
 // first-paint AppLayout chunk and only loads when an encrypted DM call starts.
@@ -75,11 +75,10 @@ export function useAppLayoutCallVoiceBridge(
     releaseGuildVoiceIfHeldForDmCall: () =>
       releaseGuildVoiceIfHeldForDmCallRef.value?.(),
     getDmVoiceE2eeMediaKey: async (channelId) => {
-      // Default off (`VITE_DM_VOICE_E2EE` unset): skip key preparation and
-      // connect with transport (DTLS-SRTP) only. See voice-e2ee-livekit.md.
-      // When both client + server flags are on, prepare; server still wins if
-      // it reports E2EE disabled for this conversation (null key).
-      if (!DM_VOICE_E2EE_ENABLED) {
+      // Default off (server `ECHO_DM_VOICE_E2EE_ENABLED` / Vite `VITE_DM_VOICE_E2EE`):
+      // skip key preparation and connect with transport (DTLS-SRTP) only.
+      // See voice-e2ee-livekit.md. Server still wins if it reports disabled.
+      if (!isDmVoiceE2eeFeatureEnabled()) {
         return { mediaKey: null, senderDeviceId: '' };
       }
       const token = deps.authSession.accessToken?.trim() ?? '';

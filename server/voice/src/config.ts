@@ -28,6 +28,7 @@ export const sidecarConfig = {
     '/metrics',
   ),
   healthPath: normalizeRoutePath(env('VOICE_SIDECAR_HEALTH_PATH'), '/health'),
-  /** Same secret the backend uses to sign forwarded LiveKit webhook payloads. */
-  echoForwardWebhookSecret: env('LIVEKIT_API_SECRET'),
+  /** Dedicated secret or fallback to LIVEKIT_API_SECRET for backend forwarded LiveKit webhook payloads. */
+  echoForwardWebhookSecret:
+    env('VOICE_SIDECAR_FORWARD_SECRET') ?? env('LIVEKIT_API_SECRET'),
 } as const;

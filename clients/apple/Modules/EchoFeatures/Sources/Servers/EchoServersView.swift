@@ -308,6 +308,11 @@ struct EchoServersView: View {
       await next.reload()
       if let server = next.servers.first(where: { $0.id == id }) {
         next.noteOpened(server)
+        // Remount when re-selecting the same server so desktop default-channel /
+        // pending-channel open runs again (`.task(id:)` only fires on id change).
+        if selectedServer?.id == server.id {
+          selectedServer = nil
+        }
         selectedServer = server
         pendingOpenServerID = nil
         return

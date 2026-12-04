@@ -143,7 +143,7 @@ struct EchoServerChannelsView: View {
           )
         }
       #endif
-      .task {
+      .task(id: server.id) {
         collapsedCategoryIDs = EchoChannelCollapseStore.shared.collapsedIDs(for: server.id)
         lastVisitedChannelID = EchoLastVisitedChannelStore.shared.channelID(for: server.id)
         if voiceSession == nil {
@@ -179,6 +179,12 @@ struct EchoServerChannelsView: View {
       }
       .onChange(of: model.channels(for: server.id)) { _, channels in
         syncJoinedVoiceServerModeration(channels)
+        // Channels can land after the first pending-open attempt (cold server).
+        if let jump = shellChrome.pendingMessageJump { openGuildChannelIfPresent(jump.channelID) }
+        consumePendingChannelOpen()
+        #if os(macOS)
+          if selectedGuildChat == nil { openDefaultDesktopChannel() }
+        #endif
       }
     }
   }
@@ -433,12 +439,12 @@ struct EchoServerChannelsView: View {
         .padding(.top, 20)
         .frame(maxWidth: .infinity, alignment: .topLeading)
     } else {
-      VStack(alignment: .leading, spacing: 4) {
+      LazyVStack(alignment: .leading, spacing: 2) {
         ForEach(grouped(channels)) { section in
           if !section.title.isEmpty {
             categoryHeader(section)
           } else {
-            Color.clear.frame(height: 6)
+            Color.clear.frame(height: 4)
           }
           if !collapsedCategoryIDs.contains(section.id) {
             ForEach(section.channels) { channel in
@@ -447,7 +453,11 @@ struct EchoServerChannelsView: View {
           }
         }
       }
-      .padding(.horizontal, 10)
+      #if os(macOS)
+        .padding(.horizontal, 8)
+      #else
+        .padding(.horizontal, 10)
+      #endif
     }
   }
 
@@ -456,6 +466,11 @@ struct EchoServerChannelsView: View {
     let categoryID = section.channels.first?.categoryID ?? ""
     let canManage = !categoryID.isEmpty && model.canManageCategories(server)
     let target = EchoCategoryTarget(id: categoryID, name: section.title)
+    #if os(macOS)
+      let categoryTitleSize: CGFloat = 12
+    #else
+      let categoryTitleSize: CGFloat = 11
+    #endif
     return HStack(spacing: 4) {
       Button {
         EchoChannelCollapseStore.shared.toggle(serverID: server.id, categoryID: section.id)
@@ -463,23 +478,21 @@ struct EchoServerChannelsView: View {
         listEpoch &+= 1
       } label: {
         HStack(spacing: 6) {
-          // Web `channel-category-caret` — rotates when collapsed.
           Image(systemName: "chevron.down")
-            .font(.system(size: 11, weight: .bold))
+            .font(.system(size: 10, weight: .bold))
             .foregroundStyle(EchoTheme.Color.ink(0.55))
-            .frame(width: 14, height: 20)
+            .frame(width: 14, height: 18)
             .rotationEffect(.degrees(collapsed ? -90 : 0))
             .animation(.easeOut(duration: 0.14), value: collapsed)
           Text(section.title.uppercased())
-            // Web: `text-[12px] font-bold uppercase tracking-wider text-fg-soft`
-            .font(.system(size: 12, weight: .bold))
+            .font(.system(size: categoryTitleSize, weight: .bold))
             .tracking(0.72)
             .foregroundStyle(EchoTheme.Color.ink(0.62))
             .lineLimit(1)
           Spacer(minLength: 0)
         }
         .padding(.horizontal, 8)
-        .frame(minHeight: 28, alignment: .leading)
+        .frame(minHeight: categoryTitleSize == 12 ? 26 : 28, alignment: .leading)
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
@@ -515,12 +528,9 @@ struct EchoServerChannelsView: View {
     .padding(.bottom, 2)
   }
 
-  /// Tall enough that the title sits below the status bar once the column
-  /// bleeds under the notch (`ignoresSafeArea` on the parent VStack).
   private var serverHero: some View {
     let bannerHeight = serverBannerHeight
     return ZStack(alignment: .bottomLeading) {
-      // Match the notch band to the banner artwork (not the home canvas wash).
       bannerFallback
         .frame(maxWidth: .infinity)
         .frame(height: bannerHeight)
@@ -560,17 +570,15 @@ struct EchoServerChannelsView: View {
           .shadow(color: .black.opacity(0.45), radius: 8, y: 1)
           .lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .leading)
-        Button {
-          showingServerSearch = true
-        } label: {
-          Image(systemName: "magnifyingglass")
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.white.opacity(0.92))
-            .frame(width: 28, height: 28)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(EchoCopy.format("Search %@", server.name))
+        // Web: server search lives in the members column while that panel is open —
+        // keep one search surface, not a hero icon + members field.
+        #if os(macOS)
+          if !shellChrome.macMembersPanelOpen {
+            serverSearchButton
+          }
+        #else
+          serverSearchButton
+        #endif
         if server.id != "echo" {
           EchoServerMenuTrigger(isOpen: showingServerMenu) {
             showingServerMenu.toggle()
@@ -583,6 +591,20 @@ struct EchoServerChannelsView: View {
     .frame(maxWidth: .infinity)
     .frame(height: bannerHeight)
     .clipped()
+  }
+
+  private var serverSearchButton: some View {
+    Button {
+      showingServerSearch = true
+    } label: {
+      Image(systemName: "magnifyingglass")
+        .font(.system(size: 14, weight: .semibold))
+        .foregroundStyle(.white.opacity(0.92))
+        .frame(width: 28, height: 28)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(EchoCopy.format("Search %@", server.name))
   }
 
   private var bannerFallback: some View {

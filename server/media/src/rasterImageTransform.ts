@@ -8,7 +8,10 @@ export async function transformRasterVariant(
   source: Buffer,
   variant: MediaCdnVariantParams,
 ): Promise<Buffer> {
-  let pipeline = sharp(source, { failOn: 'none' });
+  let pipeline = sharp(source, {
+    failOn: 'none',
+    limitInputPixels: 64 * 1024 * 1024,
+  });
   if (variant.width != null) {
     pipeline = pipeline.resize({
       width: variant.width,

@@ -9,6 +9,8 @@ import {
   isAnchorDriftBeyondThreshold,
   measureMessageTopInContainer,
   restoreAnchorByPixelDelta,
+  PREPEND_USER_ABANDON_THRESHOLD_PX,
+  resolvePrependRestoreStrategy,
   restorePrependScroll,
   type PrependSnapshot,
 } from './messageListPrependAnchor';
@@ -102,6 +104,70 @@ describe('messageListPrependAnchor', () => {
     expect(measureMessageTopInContainer(container, 'm1')).toBe(48);
   });
 
+  describe('resolvePrependRestoreStrategy', () => {
+    const base = {
+      scrollTopBefore: 40,
+      scrollTopNow: 40,
+      distanceFromBottomPx: 2000,
+      nearBottomPx: 150,
+      followNewMessagesToBottom: false,
+    };
+
+    it('keeps full restore when the user stayed with the captured viewport', () => {
+      expect(resolvePrependRestoreStrategy(base)).toBe('full');
+    });
+
+    it('pins bottom when follow-new / jump-to-latest is active', () => {
+      expect(
+        resolvePrependRestoreStrategy({
+          ...base,
+          followNewMessagesToBottom: true,
+        }),
+      ).toBe('pin-bottom');
+    });
+
+    it('pins bottom when the user scrolled down and reached the bottom during the fetch', () => {
+      expect(
+        resolvePrependRestoreStrategy({
+          ...base,
+          scrollTopNow: 900,
+          distanceFromBottomPx: 20,
+        }),
+      ).toBe('pin-bottom');
+    });
+
+    it('does not pin bottom just because a short window reports near-bottom', () => {
+      expect(
+        resolvePrependRestoreStrategy({
+          ...base,
+          scrollTopNow: base.scrollTopBefore,
+          distanceFromBottomPx: 20,
+        }),
+      ).toBe('full');
+    });
+
+    it('uses height-delta-only when the user scrolled down but is not yet at bottom', () => {
+      expect(
+        resolvePrependRestoreStrategy({
+          ...base,
+          scrollTopNow:
+            base.scrollTopBefore + PREPEND_USER_ABANDON_THRESHOLD_PX + 1,
+          distanceFromBottomPx: 800,
+        }),
+      ).toBe('height-delta-only');
+    });
+
+    it('ignores small scrollTop noise under the abandon threshold', () => {
+      expect(
+        resolvePrependRestoreStrategy({
+          ...base,
+          scrollTopNow:
+            base.scrollTopBefore + PREPEND_USER_ABANDON_THRESHOLD_PX,
+        }),
+      ).toBe('full');
+    });
+  });
+
   it('restorePrependScroll applies scrollHeight delta then snaps anchor offset', () => {
     const container = setupContainer();
     container.scrollTop = 220;
@@ -163,6 +229,41 @@ describe('messageListPrependAnchor', () => {
     expect(result.anchorSnapPassesUsed).toBe(2);
     expect(result.anchorSnapDeltaApplied).toBe(20);
     expect(container.scrollTop).toBe(440);
+  });
+
+  it('restorePrependScroll can skip anchor snap when the user abandoned the viewport', () => {
+    const container = setupContainer();
+    container.scrollTop = 500;
+    const row = document.createElement('div');
+    row.id = 'message-m1';
+    setRect(row, { top: 160, bottom: 220 });
+    container.append(row);
+
+    const snapshot: PrependSnapshot = {
+      channelId: 'c1',
+      txId: 4,
+      anchorMessageId: 'm1',
+      anchorTopBefore: 40,
+      scrollTopBefore: 220,
+      scrollHeightBefore: 1000,
+    };
+
+    Object.defineProperty(container, 'scrollHeight', {
+      configurable: true,
+      value: 1200,
+    });
+    setRect(row, { top: 150, bottom: 210 });
+
+    const result = restorePrependScroll(
+      container,
+      snapshot,
+      ANCHOR_DRIFT_THRESHOLD_PX,
+      { skipAnchorSnap: true },
+    );
+    expect(result.heightDeltaApplied).toBe(200);
+    expect(result.anchorSnapPassesUsed).toBe(0);
+    expect(result.anchorSnapDeltaApplied).toBe(0);
+    expect(container.scrollTop).toBe(700);
   });
 
   it('restores the anchor by applying the top delta to scrollTop (deprecated helper)', () => {

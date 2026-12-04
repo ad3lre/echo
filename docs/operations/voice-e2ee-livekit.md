@@ -6,16 +6,23 @@ Voice media uses **LiveKit client-side frame E2EE** (maintained open-source
 path). Key agreement is **Element Call–style per-participant media keys**
 wrapped with LibSignal for peer devices — not custom MLS (`ts-mls`).
 
-Private (DM / group-DM) call E2EE remains **off by default** until the new
-path is validated in staging. Guild channel E2EE remains opt-in via channel
-settings (`voice_e2ee_enabled`).
+All voice E2EE surfaces remain **off by default** until the new path is
+validated in staging. When the server flags are off, related client UI
+(channel E2EE toggle, encryption-devices settings) is hidden.
 
-| Knob                                | Default | Opt-in              |
-| ----------------------------------- | ------- | ------------------- |
-| Server `ECHO_DM_VOICE_E2EE_ENABLED` | off     | `true` / `1` / `on` |
-| Client `VITE_DM_VOICE_E2EE`         | off     | `1` / `true` / `on` |
+| Knob                                   | Default | Opt-in              |
+| -------------------------------------- | ------- | ------------------- |
+| Server `ECHO_DM_VOICE_E2EE_ENABLED`    | off     | `true` / `1` / `on` |
+| Server `ECHO_GUILD_VOICE_E2EE_ENABLED` | off     | `true` / `1` / `on` |
+| Server `ECHO_E2EE_DEVICES_ENABLED`     | off     | `true` / `1` / `on` |
+| Client `VITE_DM_VOICE_E2EE`            | off     | `1` / `true` / `on` |
+| Client `GUILD_VOICE_E2EE_ENABLED`      | off     | kill-switch `true`  |
+| Client `E2EE_DEVICES_ENABLED`          | off     | kill-switch `true`  |
 
-Both must be enabled together for private-call E2EE.
+DM voice E2EE needs **both** the server flag and `VITE_DM_VOICE_E2EE`.
+Guild voice E2EE needs the server flag; channel `voice_e2ee_enabled` is ignored
+while the global flag is off. Runtime clients also read
+`GET /api/v1/system/instance-policy` → `features` so UI follows the server.
 
 ### Architecture
 

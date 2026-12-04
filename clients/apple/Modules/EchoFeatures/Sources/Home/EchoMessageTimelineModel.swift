@@ -99,6 +99,7 @@ final class EchoMessageTimelineModel {
           currentUserID: userID,
           before: nil,
           after: nil,
+          around: nil,
           limit: pageSize
         )
       }
@@ -141,6 +142,7 @@ final class EchoMessageTimelineModel {
           currentUserID: userID,
           before: oldest.id,
           after: nil,
+          around: nil,
           limit: pageSize
         )
       }
@@ -158,13 +160,49 @@ final class EchoMessageTimelineModel {
     }
   }
 
-  /// Loads older pages until a search result can be revealed in the timeline.
-  /// The cap keeps a very old result from turning one tap into an unbounded
-  /// network operation.
+  /// Centers the timeline on `messageID` (web `loadAround` + older-page fallback).
+  /// Waits for the initial page so a notification jump is not raced by an empty window.
   func reveal(messageID: String) async {
-    guard !messages.contains(where: { $0.id == messageID }) else { return }
+    let target = messageID.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !target.isEmpty else { return }
+    if !hasStarted || errorMessage != nil {
+      await loadInitial()
+    }
+    // Initial load may still be in flight from the conversation mount.
+    var spins = 0
+    while isLoading, spins < 40 {
+      try? await Task.sleep(for: .milliseconds(50))
+      spins += 1
+    }
+    if messages.contains(where: { $0.id == target }) { return }
+
+    // Prefer a target-centered window — paging older from latest can miss deep history.
+    do {
+      let page = try await auth.withAccessTokenRetry { token in
+        try await client.loadMessages(
+          accessToken: token,
+          channelID: conversation.channelID,
+          currentUserID: userID,
+          before: nil,
+          after: nil,
+          around: target,
+          limit: pageSize
+        )
+      }
+      if page.messages.contains(where: { $0.id == target }) {
+        let pending = messages.filter { $0.delivery != .sent }
+        let history = page.messages.filter { $0.delivery == .sent }
+        messages = history + pending
+        hasMoreBefore = page.hasMoreBefore
+        errorMessage = nil
+        return
+      }
+    } catch {
+      // Fall through to older-page walk.
+    }
+
     var pages = 0
-    while hasMoreBefore, pages < 20, !messages.contains(where: { $0.id == messageID }) {
+    while hasMoreBefore, pages < 20, !messages.contains(where: { $0.id == target }) {
       guard await loadOlder() else { return }
       pages += 1
     }

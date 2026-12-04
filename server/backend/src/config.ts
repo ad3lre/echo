@@ -119,6 +119,18 @@ interface AppConfig extends AppleSiwaConfigSlice {
    */
   readonly dmVoiceE2eeEnabled: boolean;
   /**
+   * LiveKit E2EE for guild voice/stage channels.
+   * **Off by default.** When false, per-channel `voice_e2ee_enabled` is ignored
+   * for enforcement and clients should hide the channel E2EE toggle.
+   * Opt in with `ECHO_GUILD_VOICE_E2EE_ENABLED=true`.
+   */
+  readonly guildVoiceE2eeEnabled: boolean;
+  /**
+   * E2EE device registry / pairing APIs and settings UI.
+   * **Off by default.** Opt in with `ECHO_E2EE_DEVICES_ENABLED=true`.
+   */
+  readonly e2eeDevicesEnabled: boolean;
+  /**
    * Honcho conversational memory (https://honcho.dev). Off unless `HONCHO_ENABLED=true`
    * and `HONCHO_API_KEY` is set. Keys: https://app.honcho.dev/api-keys
    */
@@ -772,6 +784,20 @@ export const config: AppConfig = {
       .trim()
       .toLowerCase();
     // Default OFF — see dmVoiceE2eeEnabled JSDoc / voice-e2ee-livekit.md.
+    return raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on';
+  })(),
+  guildVoiceE2eeEnabled: (() => {
+    const raw = (process.env.ECHO_GUILD_VOICE_E2EE_ENABLED ?? '')
+      .trim()
+      .toLowerCase();
+    // Default OFF — see guildVoiceE2eeEnabled JSDoc / voice-e2ee-livekit.md.
+    return raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on';
+  })(),
+  e2eeDevicesEnabled: (() => {
+    const raw = (process.env.ECHO_E2EE_DEVICES_ENABLED ?? '')
+      .trim()
+      .toLowerCase();
+    // Default OFF — device pairing/settings stay hidden until opted in.
     return raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on';
   })(),
   honchoEnabled: (() => {

@@ -1,5 +1,9 @@
 function echoApiPath(rawUrl: string): string {
-  return rawUrl.split('?')[0] ?? '';
+  const path = (rawUrl.split('?')[0] ?? '').replace(/\/{2,}/g, '/');
+  if (path.length > 1 && path.endsWith('/')) {
+    return path.slice(0, -1);
+  }
+  return path;
 }
 
 /**

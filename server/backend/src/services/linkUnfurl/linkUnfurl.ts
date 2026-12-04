@@ -54,25 +54,62 @@ function decodeBasicEntities(s: string): string {
   );
 }
 
-function escapePropRe(prop: string): string {
-  return prop.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const MAX_META_TAG_SCAN_CHARS = 128 * 1024;
+const MAX_META_TAG_LEN = 2048;
+
+function parseMetaTagAttr(tag: string, attrName: string): string | undefined {
+  const re = new RegExp(
+    `(?:^|\\s)${attrName}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\\\`]+))`,
+    'i',
+  );
+  const m = tag.match(re);
+  return m?.[1] ?? m?.[2] ?? m?.[3];
 }
 
 function readMetaContent(html: string, prop: string): string | undefined {
-  const p = escapePropRe(prop);
-  const patterns = [
-    new RegExp(
-      `<meta[^>]+(?:property|name)=["']${p}["'][^>]+content=["']([^"']*)["']`,
-      'i',
-    ),
-    new RegExp(
-      `<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${p}["']`,
-      'i',
-    ),
-  ];
-  for (const re of patterns) {
-    const m = html.match(re);
-    if (m?.[1]) return decodeBasicEntities(m[1].trim());
+  const target = prop.trim().toLowerCase();
+  if (!target) return undefined;
+  const windowHtml =
+    html.length > MAX_META_TAG_SCAN_CHARS
+      ? html.slice(0, MAX_META_TAG_SCAN_CHARS)
+      : html;
+  const lower = windowHtml.toLowerCase();
+  let pos = 0;
+  while (pos < lower.length) {
+    const start = lower.indexOf('<meta', pos);
+    if (start === -1) break;
+    const afterMeta = lower.charCodeAt(start + 5);
+    // Must be whitespace or '/' or '>'
+    if (
+      afterMeta !== 32 &&
+      afterMeta !== 9 &&
+      afterMeta !== 10 &&
+      afterMeta !== 13 &&
+      afterMeta !== 47 &&
+      afterMeta !== 62
+    ) {
+      pos = start + 5;
+      continue;
+    }
+    const end = lower.indexOf('>', start + 5);
+    if (end === -1) break;
+    if (end - start <= MAX_META_TAG_LEN) {
+      const tag = windowHtml.slice(start, end + 1);
+      const nameVal = (
+        parseMetaTagAttr(tag, 'property') ??
+        parseMetaTagAttr(tag, 'name') ??
+        ''
+      )
+        .trim()
+        .toLowerCase();
+      if (nameVal === target) {
+        const contentVal = parseMetaTagAttr(tag, 'content');
+        if (contentVal !== undefined && contentVal.trim()) {
+          return decodeBasicEntities(contentVal.trim());
+        }
+      }
+    }
+    pos = end + 1;
   }
   return undefined;
 }

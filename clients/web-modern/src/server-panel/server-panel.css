@@ -1,0 +1,1031 @@
+/* Channel panel — leo-bots Messages people list + mock channel chrome.
+   No box-shadow / text-shadow / drop-shadow in light mode. */
+
+.sp {
+  --sp-width: 280px;
+  --sp-bg: var(--bg-panel);
+  --sp-ink: var(--ink);
+  --sp-muted: var(--ink-muted);
+  --sp-faint: var(--ink-faint);
+  --sp-placeholder: var(--ink-placeholder);
+  --sp-row: var(--row);
+  --sp-row-hover: var(--row-hover);
+  --sp-search: var(--search);
+  --sp-surface: var(--surface-strong);
+  --sp-radius: var(--density-row-radius, 16px);
+  --sp-online: var(--online);
+  width: var(--sp-width);
+  min-width: var(--sp-width);
+  height: 100%;
+  min-height: 0;
+  /* Same breathing gap the home guide uses beside the panel. */
+  margin-left: 8px;
+  border-top-left-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+.sp-banner {
+  flex-shrink: 0;
+  width: calc(100% + 2 * var(--density-scroll-pad-x, 10px));
+  margin: 0 calc(-1 * var(--density-scroll-pad-x, 10px));
+  height: 96px;
+  overflow: hidden;
+  background: var(--row-hover);
+  /* Match home guide banner — only the top-left corner softens. */
+  border-top-left-radius: 28px;
+  corner-top-left-shape: squircle;
+}
+
+.sp-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Stays pinned under the panel edge after the banner scrolls away. */
+.sp-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-scroll-gap, 12px);
+  width: calc(100% + 2 * var(--density-scroll-pad-x, 10px));
+  margin: 0 calc(-1 * var(--density-scroll-pad-x, 10px));
+  padding: var(--density-top-pad-y, 14px) var(--density-top-pad-x, 16px) 10px;
+  background: var(--sp-bg);
+}
+
+/* Seal any subpixel/scroll-pad gap so channel rows can’t peek above the sticky block. */
+.sp-top::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -16px;
+  height: 16px;
+  background: var(--sp-bg);
+  pointer-events: none;
+}
+
+/* Header + overlay menu share one slot so the menu anchors under the subtitle. */
+.sp-header-slot {
+  position: relative;
+  z-index: 6;
+  min-width: 0;
+}
+
+.sp-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 4px;
+}
+
+.sp-header-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  text-align: left;
+  color: var(--sp-ink);
+  cursor: pointer;
+}
+
+.sp-header-title.is-open .sp-header-chevron,
+.sp-header-title[aria-expanded='true'] .sp-header-chevron {
+  transform: rotate(180deg);
+}
+
+.sp-header-chevron {
+  transition: transform 140ms ease;
+}
+
+.sp-header-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.sp-header-subtitle {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--sp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-rule {
+  flex-shrink: 0;
+  height: 1px;
+  margin: 0 14px;
+  background: color-mix(
+    in srgb,
+    var(--sp-faint, var(--border)) 55%,
+    transparent
+  );
+}
+
+/* Full channel-panel width under title + description — break out of .sp-top pad. */
+.sp-server-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: calc(-1 * var(--density-top-pad-x, 16px));
+  right: calc(-1 * var(--density-top-pad-x, 16px));
+  z-index: 40;
+  margin: 0;
+  padding: 0;
+  pointer-events: auto;
+}
+
+.sp-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sp-search);
+}
+
+.sp-search-icon {
+  color: var(--sp-muted);
+  flex-shrink: 0;
+}
+
+.sp-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--sp-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.sp-search-input::placeholder {
+  color: var(--sp-placeholder);
+}
+
+.sp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* No top pad — banner/sticky title own the top edge so nothing peeks through. */
+  padding: 0 var(--density-scroll-pad-x, 10px) 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-scroll-gap, 12px);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(28, 28, 30, 0.16) transparent;
+}
+
+/* Cancel the flex gap and pull the title snug under the banner. */
+.sp-scroll > .sp-banner + .sp-top {
+  margin-top: calc(-1 * var(--density-scroll-gap, 12px));
+  padding-top: 6px;
+}
+
+.sp-utility,
+.sp-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-category {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-category-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: var(--density-category-pad-y, 8px) 4px 4px 2px;
+}
+
+.sp-category-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  color: var(--sp-muted);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
+.sp-category-toggle:hover {
+  color: var(--sp-ink);
+}
+
+.sp-category-chevron {
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+
+.sp-category.is-collapsed .sp-category-chevron {
+  transform: rotate(-90deg);
+}
+
+.sp-category-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.sp-category-actions {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.sp-category-head:hover .sp-category-actions,
+.sp-category-head:focus-within .sp-category-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .sp-category-actions {
+    opacity: 1;
+  }
+}
+
+.sp-category-more {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sp-muted);
+  border-radius: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.sp-category-more svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sp-category-more:hover,
+.sp-category-more.is-open {
+  color: var(--sp-ink);
+  background: var(--sp-row-hover);
+}
+
+.sp-category-menu {
+  position: fixed;
+  z-index: 220;
+  min-width: 168px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-strong, var(--bg-panel));
+  transform: translateX(-100%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html[data-theme='light'] .sp-category-menu {
+  background: #ffffff;
+}
+
+.sp-category-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 9px;
+  background: transparent;
+  color: var(--sp-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.sp-category-menu-item svg {
+  width: 14px;
+  height: 14px;
+  color: var(--sp-muted);
+}
+
+.sp-category-menu-item:hover,
+.sp-category-menu-item:focus-visible {
+  background: var(--sp-row-hover);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-category-chevron {
+    transition: none;
+  }
+}
+
+.sp-channel-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--sp-radius);
+  color: var(--ink-secondary);
+}
+
+/* Soft unread — color only (no weight bump → no layout shift). */
+.sp-channel-wrap.is-unread {
+  color: color-mix(in srgb, var(--sp-ink) 88%, var(--ink-secondary));
+}
+
+.sp-channel-wrap.is-unread .sp-row-icon,
+.sp-channel-wrap.has-ping .sp-row-icon {
+  color: color-mix(in srgb, var(--sp-faint, var(--ink-muted)) 92%, transparent);
+}
+
+.sp-channel-wrap.has-ping {
+  color: var(--sp-ink);
+}
+
+.sp-channel-wrap.is-unread .sp-row-label,
+.sp-channel-wrap.has-ping .sp-row-label {
+  color: inherit;
+}
+
+/* Tiny absolute unread sliver — Echo-ish, quieter. */
+.sp-channel-unread-hint {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 1;
+  width: 3px;
+  height: 7px;
+  border-radius: 0 3px 3px 0;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+html[data-theme='light'] .sp-channel-unread-hint {
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+}
+
+/* Mention / ping tag — overlays trailing gutter so unread↔read doesn't shift. */
+.sp-channel-ping {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f43f5e;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.sp-channel-wrap:hover .sp-channel-ping,
+.sp-channel-wrap:focus-within .sp-channel-ping {
+  right: 34px;
+}
+
+@media (hover: none) {
+  .sp-channel-wrap .sp-channel-ping {
+    right: 34px;
+  }
+}
+
+.sp-channel-wrap:not(:has(.sp-channel-gear)) .sp-channel-ping,
+.sp-channel-wrap:not(:has(.sp-channel-gear)):hover .sp-channel-ping,
+.sp-channel-wrap:not(:has(.sp-channel-gear)):focus-within .sp-channel-ping {
+  right: 10px;
+}
+
+/* One shared highlight for the row + settings gear. */
+.sp-channel-wrap:hover,
+.sp-channel-wrap:focus-within {
+  background: var(--sp-row-hover);
+  color: var(--sp-ink);
+}
+
+.sp-channel-wrap.is-active {
+  background: var(--sp-row);
+  color: var(--sp-ink);
+}
+
+.sp-channel-wrap:hover .sp-row-icon,
+.sp-channel-wrap:focus-within .sp-row-icon,
+.sp-channel-wrap.is-active .sp-row-icon {
+  color: var(--sp-faint);
+}
+
+.sp-channel-wrap.is-active .sp-row-label {
+  font-weight: 600;
+}
+
+.sp-channel-wrap > .sp-row {
+  flex: 1;
+  min-width: 0;
+  /* Highlight lives on the wrap — keep the row surface clear. */
+  background: transparent;
+  color: inherit;
+  border-radius: 0;
+}
+
+.sp-channel-wrap > .sp-row:hover,
+.sp-channel-wrap > .sp-row.is-active {
+  background: transparent;
+  color: inherit;
+}
+
+.sp-channel-gear {
+  display: none;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  margin-right: 6px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.72;
+  cursor: pointer;
+}
+
+.sp-channel-gear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sp-channel-wrap:hover .sp-channel-gear,
+.sp-channel-wrap:focus-within .sp-channel-gear,
+.sp-channel-gear:focus-visible {
+  display: grid;
+}
+
+.sp-channel-gear:hover,
+.sp-channel-gear:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--border) 36%, transparent);
+}
+
+@media (hover: none) {
+  .sp-channel-gear {
+    display: grid;
+  }
+}
+
+.sp-row {
+  display: flex;
+  align-items: center;
+  gap: var(--density-row-gap, 12px);
+  width: 100%;
+  min-height: var(--density-row-min, 40px);
+  padding: var(--density-row-pad-y, 10px) var(--density-row-pad-x, 10px);
+  border-radius: var(--sp-radius);
+  text-align: left;
+  color: var(--ink-secondary);
+}
+
+.sp-row:hover {
+  background: var(--sp-row-hover);
+  color: var(--sp-ink);
+}
+
+.sp-row.is-active {
+  background: var(--sp-row);
+  color: var(--sp-ink);
+}
+
+.sp-row.is-active .sp-row-label {
+  font-weight: 600;
+}
+
+.sp-row-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: var(--ink-muted);
+}
+
+.sp-row.is-active .sp-row-icon,
+.sp-row:hover .sp-row-icon {
+  color: var(--sp-faint);
+}
+
+.sp-row-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.sp-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.sp-row-icon .sp-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.sp-row-icon .ch-glyph {
+  width: 16px;
+  height: 16px;
+}
+
+[data-theme='dark'] .sp-row-icon .ch-glyph.is-invert,
+:root:not([data-theme='light']) .sp-row-icon .ch-glyph.is-invert {
+  filter: invert(1);
+  opacity: 0.85;
+}
+
+.sp-row.is-active .sp-row-icon .ch-glyph.is-invert,
+.sp-row:hover .sp-row-icon .ch-glyph.is-invert {
+  opacity: 1;
+}
+
+.sp-icon--sm {
+  width: 14px;
+  height: 14px;
+}
+
+.sp-icon--cat {
+  width: 12px;
+  height: 12px;
+  color: inherit;
+}
+
+/* —— DMs: leo-bots PersonRow —— */
+.sp-dm {
+  align-items: center;
+  gap: var(--density-dm-gap, 14px);
+  min-height: var(--density-dm-min, 64px);
+  padding: var(--density-dm-pad-y, 12px) var(--density-dm-pad-x, 12px);
+  border-radius: var(--density-dm-radius, var(--sp-radius));
+}
+
+.sp-dm-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-dm-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sp-dm-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--density-dm-name, 14px);
+  font-weight: 600;
+  color: var(--sp-ink);
+  line-height: 1.2;
+}
+
+.sp-dm-time {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--sp-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-dm-snippet {
+  font-size: var(--density-dm-snippet, 12px);
+  color: var(--sp-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.sp-dm-add {
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--sp-radius);
+}
+
+.sp-dm-add-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sp-surface);
+  color: var(--sp-faint);
+  flex-shrink: 0;
+}
+
+.sp-dm-add-label {
+  color: var(--sp-ink);
+  font-weight: 400;
+  font-size: 14px;
+}
+
+/* —— Presence / boring-avatars —— */
+.sp-presence {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.sp-user-avatar {
+  display: block;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.sp-user-avatar.is-square {
+  border-radius: 0;
+}
+
+/* Sits on the corner of the pfp, cutting into it (Discord-style). */
+.sp-status-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border-style: solid;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sp-status-dot.is-online {
+  /* Fallback: rail / popout sit outside `.sp` where --sp-online is undefined. */
+  background: var(--online);
+}
+
+.sp-status-dot.is-away {
+  background: var(--away);
+  display: grid;
+  place-items: center;
+}
+
+.sp-status-dot.is-dnd {
+  background: var(--dnd);
+  display: grid;
+  place-items: center;
+}
+
+.sp-status-dot.is-offline {
+  /* Hollow ring: fill matches surface via inline backgroundColor. */
+  opacity: 1;
+}
+
+.sp-status-dash {
+  width: 58%;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--ink-invert);
+}
+
+.sp-status-moon {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* —— Footer (optional section) —— */
+.sp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.sp-footer-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sp-footer-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.sp-footer-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--sp-faint);
+}
+
+.sp-footer-btn:hover {
+  background: var(--sp-row-hover);
+  color: var(--sp-ink);
+}
+
+/* Soft reorder — grab cursor + opacity/scale lift. No light-mode shadows. */
+.sp-category.is-reorderable > .sp-category-head,
+.sp-channel-wrap.is-reorderable {
+  cursor: grab;
+}
+
+.sp-category.is-dragging > .sp-category-head,
+.sp-channel-wrap.is-dragging,
+.sp-voice.is-dragging > .sp-channel-wrap {
+  cursor: grabbing;
+  opacity: 0.55;
+  transform: scale(0.985);
+}
+
+.sp-category.is-drop-target {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent, #7dd3c0) 10%, transparent);
+}
+
+.sp-channel-wrap.is-drop-target,
+.sp-voice.is-drop-target > .sp-channel-wrap {
+  background: color-mix(
+    in srgb,
+    var(--accent, #7dd3c0) 14%,
+    var(--sp-row-hover)
+  );
+  color: var(--sp-ink);
+}
+
+html[data-theme='light'] .sp-category.is-drop-target {
+  background: color-mix(in srgb, var(--accent, #5bb8a4) 12%, transparent);
+}
+
+html[data-theme='light'] .sp-channel-wrap.is-drop-target,
+html[data-theme='light'] .sp-voice.is-drop-target > .sp-channel-wrap {
+  background: color-mix(
+    in srgb,
+    var(--accent, #5bb8a4) 14%,
+    var(--sp-row-hover)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-category.is-dragging > .sp-category-head,
+  .sp-channel-wrap.is-dragging,
+  .sp-voice.is-dragging > .sp-channel-wrap {
+    transform: none;
+  }
+}
+
+/* Server events discovery carousel — create lives on Events view. */
+.sp-events {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0 10px;
+}
+
+.sp-events-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.sp-events-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sp-muted);
+}
+
+.sp-events-label svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sp-events-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sp-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.sp-events-all svg {
+  width: 12px;
+  height: 12px;
+}
+
+.sp-events-all:hover {
+  color: var(--sp-ink);
+  background: var(--sp-row-hover);
+}
+
+.sp-events-track {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.sp-events-item {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.sp-events-card {
+  display: flex;
+  flex-direction: column;
+  width: 148px;
+  min-height: 108px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 14px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 14%, transparent);
+  color: var(--sp-ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+html[data-theme='light'] .sp-events-card {
+  background: color-mix(in srgb, var(--border) 22%, #fff);
+  border-color: color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.sp-events-card:hover {
+  background: var(--sp-row-hover);
+  border-color: color-mix(in srgb, var(--border) 90%, var(--sp-ink));
+}
+
+.sp-events-card-media {
+  position: relative;
+  display: block;
+  height: 56px;
+  overflow: hidden;
+  background: var(--sp-row);
+}
+
+.sp-events-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sp-events-card-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--sp-bg) 55%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.sp-events-card-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  height: 56px;
+  background: color-mix(in srgb, var(--accent, #7dd3c0) 14%, transparent);
+  color: var(--sp-ink);
+}
+
+.sp-events-card-month {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sp-muted);
+}
+
+.sp-events-card-day {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.sp-events-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px 10px;
+  min-width: 0;
+}
+
+.sp-events-card-title {
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.sp-events-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 10px;
+  font-weight: 550;
+  color: var(--sp-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sp-events-card-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sp-muted) 70%, transparent);
+  flex-shrink: 0;
+}

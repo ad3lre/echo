@@ -65,6 +65,7 @@ export function createEchoSocketSessionLifecycle(opts: {
   const io = opts.io;
   let idleCancel: (() => void) | null = null;
   let detachWindowResumeListeners: (() => void) | null = null;
+  let detachConnectListener: (() => void) | null = null;
 
   /**
    * Detects "zombie" sockets (connected but unresponsive) and force-recycles them, covering
@@ -120,7 +121,11 @@ export function createEchoSocketSessionLifecycle(opts: {
                 recovered: client.recovered === true,
               });
             };
+            detachConnectListener?.();
             client.on('connect', notifyConnected);
+            detachConnectListener = () => {
+              client.off('connect', notifyConnected);
+            };
             if (client.connected) {
               notifyConnected();
             }
@@ -137,6 +142,8 @@ export function createEchoSocketSessionLifecycle(opts: {
   function teardownSocket() {
     io.connectGeneration += 1;
     opts.onBeforeTeardown?.();
+    detachConnectListener?.();
+    detachConnectListener = null;
     if (!io.socket) return;
     teardownEchoSocketClientSession({
       socket: io.socket,

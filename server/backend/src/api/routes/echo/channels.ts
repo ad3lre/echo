@@ -498,6 +498,14 @@ export default async function echoChannelsRoutes(
         patch.forumCreatorDefaultPerms = b.forumCreatorDefaultPerms;
       }
       if (typeof b.voiceE2eeEnabled === 'boolean') {
+        if (b.voiceE2eeEnabled === true && !config.guildVoiceE2eeEnabled) {
+          return sendError(
+            reply,
+            403,
+            'VOICE_E2EE_GLOBALLY_DISABLED',
+            'Guild voice end-to-end encryption is disabled on this server.',
+          );
+        }
         patch.voiceE2eeEnabled = b.voiceE2eeEnabled;
       }
       if ('autoDeleteAfterSeconds' in b) {

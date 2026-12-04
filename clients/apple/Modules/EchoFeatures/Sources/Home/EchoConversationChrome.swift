@@ -53,6 +53,11 @@ struct EchoConversationHeader: View {
       if let guildChannel {
         EchoChannelIcon(
           channel: guildChannel, baseURL: baseURL, accessToken: accessToken, size: 16)
+          .frame(width: 24, height: 24)
+          .background(
+            EchoTheme.Color.ink(0.06),
+            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+          )
       }
       Text(conversation.displayName)
         .font(.system(size: 13, weight: .semibold))
@@ -84,14 +89,16 @@ struct EchoConversationHeader: View {
         }
       #endif
     }
-    .padding(.horizontal, 14)
-    .padding(.vertical, 8)
+    .padding(.leading, 16)
+    .padding(.trailing, 10)
     .frame(height: 44)
     .frame(maxWidth: .infinity)
     #if os(iOS)
       .safeAreaPadding(.top)
     #endif
-    .background(EchoTheme.Color.ink(0.03))
+    .overlay(alignment: .bottom) {
+      Divider().overlay(EchoTheme.Color.ink(0.08))
+    }
   }
 
   private var standardHeader: some View {

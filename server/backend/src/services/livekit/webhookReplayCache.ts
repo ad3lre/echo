@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
-import { consumeWebhookDeliveryOnce } from '../webhookReplayGuard';
+import {
+  consumeWebhookDeliveryOnce,
+  releaseWebhookDelivery,
+} from '../webhookReplayGuard';
 
 function replayKey(rawBody: string, authHeader: string | undefined): string {
   return createHash('sha256')
@@ -19,4 +22,12 @@ export async function acceptLiveKitWebhookOnce(
 ): Promise<boolean> {
   const key = replayKey(rawBody, authHeader);
   return consumeWebhookDeliveryOnce('livekit', key, 10 * 60);
+}
+
+export async function releaseLiveKitWebhookReplay(
+  rawBody: string,
+  authHeader: string | undefined,
+): Promise<void> {
+  const key = replayKey(rawBody, authHeader);
+  await releaseWebhookDelivery('livekit', key);
 }

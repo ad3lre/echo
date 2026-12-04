@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, rename, writeFile, appendFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
@@ -7,7 +8,7 @@ export async function ensureDir(dir: string): Promise<void> {
 
 export async function writeJson(path: string, data: unknown): Promise<void> {
   await ensureDir(dirname(path));
-  const tmp = `${path}.${process.pid}.tmp`;
+  const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`;
   const body = `${JSON.stringify(data, null, 2)}\n`;
   await writeFile(tmp, body, 'utf8');
   await rename(tmp, path);
@@ -26,7 +27,7 @@ export async function appendJsonl(path: string, line: unknown): Promise<void> {
 
 export async function writeBinary(path: string, data: Buffer): Promise<void> {
   await ensureDir(dirname(path));
-  const tmp = `${path}.${process.pid}.tmp`;
+  const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`;
   await writeFile(tmp, data);
   await rename(tmp, path);
 }

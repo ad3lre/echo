@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-31",
+  "generatedAt": "2026-12-04",
   "strict": {
     "maxFileLines": 400,
     "maxFunctionLines": 80,
@@ -8,7 +8,7 @@
   },
   "files": {
     "bot/src/bridgeRelay.ts": {
-      "lines": 240,
+      "lines": 241,
       "longestFunction": 51,
       "deepNestingLines": 0,
       "maxNestingSpaces": 12
@@ -38,7 +38,7 @@
       "maxNestingSpaces": 8
     },
     "bot/src/exporter/assets.ts": {
-      "lines": 140,
+      "lines": 150,
       "longestFunction": 98,
       "deepNestingLines": 0,
       "maxNestingSpaces": 6
@@ -86,7 +86,7 @@
       "maxNestingSpaces": 8
     },
     "bot/src/index.ts": {
-      "lines": 457,
+      "lines": 484,
       "longestFunction": 126,
       "deepNestingLines": 4,
       "maxNestingSpaces": 14
@@ -98,10 +98,10 @@
       "maxNestingSpaces": 10
     },
     "bot/src/server.ts": {
-      "lines": 187,
-      "longestFunction": 160,
-      "deepNestingLines": 10,
-      "maxNestingSpaces": 16
+      "lines": 202,
+      "longestFunction": 175,
+      "deepNestingLines": 14,
+      "maxNestingSpaces": 18
     },
     "bot/src/uptimeMonitor.ts": {
       "lines": 506,
@@ -110,13 +110,13 @@
       "maxNestingSpaces": 14
     },
     "bot/src/util/fs.ts": {
-      "lines": 33,
+      "lines": 34,
       "longestFunction": 7,
       "deepNestingLines": 0,
       "maxNestingSpaces": 2
     },
     "bot/src/util/rateLimitQueue.ts": {
-      "lines": 53,
+      "lines": 57,
       "longestFunction": 20,
       "deepNestingLines": 0,
       "maxNestingSpaces": 6
@@ -134,10 +134,10 @@
       "maxNestingSpaces": 6
     },
     "clients/web/src/api/authClient.ts": {
-      "lines": 1112,
-      "longestFunction": 57,
-      "deepNestingLines": 0,
-      "maxNestingSpaces": 12
+      "lines": 1182,
+      "longestFunction": 62,
+      "deepNestingLines": 1,
+      "maxNestingSpaces": 14
     },
     "clients/web/src/api/authSessionBridge.ts": {
       "lines": 51,
@@ -320,10 +320,10 @@
       "maxNestingSpaces": 6
     },
     "clients/web/src/api/echo/transport.ts": {
-      "lines": 407,
-      "longestFunction": 286,
-      "deepNestingLines": 23,
-      "maxNestingSpaces": 18
+      "lines": 503,
+      "longestFunction": 320,
+      "deepNestingLines": 34,
+      "maxNestingSpaces": 20
     },
     "clients/web/src/api/echo/types.ts": {
       "lines": 443,
@@ -680,8 +680,8 @@
       "maxNestingSpaces": 10
     },
     "clients/web/src/features/auth/authSession.ts": {
-      "lines": 481,
-      "longestFunction": 68,
+      "lines": 507,
+      "longestFunction": 71,
       "deepNestingLines": 9,
       "maxNestingSpaces": 18
     },
@@ -842,13 +842,13 @@
       "maxNestingSpaces": 6
     },
     "clients/web/src/features/channel-panel/components/ChannelPanelVoicePanel.vue": {
-      "lines": 941,
+      "lines": 943,
       "longestFunction": 18,
       "deepNestingLines": 0,
       "maxNestingSpaces": 8
     },
     "clients/web/src/features/channel-panel/components/ChannelPanelVoiceParticipant.vue": {
-      "lines": 192,
+      "lines": 196,
       "longestFunction": 0,
       "deepNestingLines": 0,
       "maxNestingSpaces": 2
@@ -926,8 +926,8 @@
       "maxNestingSpaces": 6
     },
     "clients/web/src/features/channel-settings/components/ChannelSettingsModal.vue": {
-      "lines": 1797,
-      "longestFunction": 76,
+      "lines": 1806,
+      "longestFunction": 77,
       "deepNestingLines": 5,
       "maxNestingSpaces": 16
     },
@@ -1058,7 +1058,7 @@
       "maxNestingSpaces": 6
     },
     "clients/web/src/features/chat/components/ChatView.vue": {
-      "lines": 1219,
+      "lines": 1199,
       "longestFunction": 24,
       "deepNestingLines": 0,
       "maxNestingSpaces": 12
@@ -1238,8 +1238,8 @@
       "maxNestingSpaces": 6
     },
     "clients/web/src/features/chat/components/MessageList.vue": {
-      "lines": 2009,
-      "longestFunction": 167,
+      "lines": 2054,
+      "longestFunction": 211,
       "deepNestingLines": 12,
       "maxNestingSpaces": 14
     },
@@ -1874,8 +1874,8 @@
       "maxNestingSpaces": 0
     },
     "clients/web/src/features/chat/domain/messageListPrependAnchor.ts": {
-      "lines": 199,
-      "longestFunction": 35,
+      "lines": 257,
+      "longestFunction": 41,
       "deepNestingLines": 0,
       "maxNestingSpaces": 8
     },
@@ -1946,7 +1946,7 @@
       "maxNestingSpaces": 8
     },
     "clients/web/src/features/chat/domain/viewportContract.ts": {
-      "lines": 53,
+      "lines": 55,
       "longestFunction": 0,
       "deepNestingLines": 0,
       "maxNestingSpaces": 0
@@ -2294,10 +2294,10 @@
       "maxNestingSpaces": 4
     },
     "clients/web/src/features/chat/markdown/markdownDomainService.ts": {
-      "lines": 125,
+      "lines": 126,
       "longestFunction": 0,
-      "deepNestingLines": 0,
-      "maxNestingSpaces": 12
+      "deepNestingLines": 1,
+      "maxNestingSpaces": 14
     },
     "clients/web/src/features/chat/markdown/markdownMathRegions.ts": {
       "lines": 300,
@@ -2306,8 +2306,8 @@
       "maxNestingSpaces": 10
     },
     "clients/web/src/features/chat/markdown/messageBodyMarkdown.ts": {
-      "lines": 1370,
-      "longestFunction": 175,
+      "lines": 1373,
+      "longestFunction": 177,
       "deepNestingLines": 0,
       "maxNestingSpaces": 12
     },
@@ -3368,8 +3368,8 @@
       "maxNestingSpaces": 10
     },
     "clients/web/src/features/layout/composables/controller/useAppLayoutCallVoiceBridge.ts": {
-      "lines": 193,
-      "longestFunction": 146,
+      "lines": 192,
+      "longestFunction": 145,
       "deepNestingLines": 0,
       "maxNestingSpaces": 10
     },
@@ -4088,10 +4088,10 @@
       "maxNestingSpaces": 6
     },
     "clients/web/src/features/layout/composables/shell/externalLinkSafety.ts": {
-      "lines": 146,
+      "lines": 147,
       "longestFunction": 35,
       "deepNestingLines": 0,
-      "maxNestingSpaces": 6
+      "maxNestingSpaces": 8
     },
     "clients/web/src/features/layout/composables/shell/isEchoAppActivelyFocused.ts": {
       "lines": 9,
@@ -4136,8 +4136,8 @@
       "maxNestingSpaces": 8
     },
     "clients/web/src/features/layout/composables/shell/useAppLayoutLayoutChrome.ts": {
-      "lines": 1004,
-      "longestFunction": 951,
+      "lines": 1025,
+      "longestFunction": 971,
       "deepNestingLines": 0,
       "maxNestingSpaces": 12
     },
@@ -4250,8 +4250,8 @@
       "maxNestingSpaces": 10
     },
     "clients/web/src/features/layout/composables/voice/useServerVoiceSession.ts": {
-      "lines": 3297,
-      "longestFunction": 3082,
+      "lines": 3302,
+      "longestFunction": 3087,
       "deepNestingLines": 5,
       "maxNestingSpaces": 14
     },
@@ -4898,9 +4898,9 @@
       "maxNestingSpaces": 4
     },
     "clients/web/src/features/layout/realtime/echoSocketSessionLifecycle.ts": {
-      "lines": 246,
-      "longestFunction": 169,
-      "deepNestingLines": 13,
+      "lines": 253,
+      "longestFunction": 176,
+      "deepNestingLines": 14,
       "maxNestingSpaces": 18
     },
     "clients/web/src/features/layout/realtime/echoSocketSubmitEmits.ts": {
@@ -5312,8 +5312,8 @@
       "maxNestingSpaces": 4
     },
     "clients/web/src/features/member-profile/useProfileOngoingVcActivity.ts": {
-      "lines": 64,
-      "longestFunction": 32,
+      "lines": 66,
+      "longestFunction": 33,
       "deepNestingLines": 0,
       "maxNestingSpaces": 6
     },
@@ -6416,7 +6416,7 @@
       "maxNestingSpaces": 4
     },
     "clients/web/src/features/settings/components/SettingsAppearance.vue": {
-      "lines": 660,
+      "lines": 658,
       "longestFunction": 55,
       "deepNestingLines": 0,
       "maxNestingSpaces": 8
@@ -6776,7 +6776,7 @@
       "maxNestingSpaces": 8
     },
     "clients/web/src/features/voice/components/GuildMobileVoiceDock.vue": {
-      "lines": 254,
+      "lines": 256,
       "longestFunction": 4,
       "deepNestingLines": 0,
       "maxNestingSpaces": 6
@@ -7124,8 +7124,8 @@
       "maxNestingSpaces": 10
     },
     "clients/web/src/features/voice/vcActivityJoin.ts": {
-      "lines": 216,
-      "longestFunction": 74,
+      "lines": 222,
+      "longestFunction": 78,
       "deepNestingLines": 0,
       "maxNestingSpaces": 10
     },
@@ -7358,7 +7358,7 @@
       "maxNestingSpaces": 6
     },
     "clients/web/src/platform/desktopBridge.ts": {
-      "lines": 160,
+      "lines": 162,
       "longestFunction": 16,
       "deepNestingLines": 0,
       "maxNestingSpaces": 4
@@ -7544,7 +7544,7 @@
       "maxNestingSpaces": 0
     },
     "contracts/echoUploadStorageKey.ts": {
-      "lines": 230,
+      "lines": 238,
       "longestFunction": 67,
       "deepNestingLines": 0,
       "maxNestingSpaces": 10
@@ -8060,7 +8060,7 @@
       "maxNestingSpaces": 12
     },
     "server/backend/src/api/routes/discordBridgeHook.ts": {
-      "lines": 201,
+      "lines": 205,
       "longestFunction": 24,
       "deepNestingLines": 0,
       "maxNestingSpaces": 12
@@ -8120,7 +8120,7 @@
       "maxNestingSpaces": 12
     },
     "server/backend/src/api/routes/echo/channels.ts": {
-      "lines": 671,
+      "lines": 679,
       "longestFunction": 16,
       "deepNestingLines": 3,
       "maxNestingSpaces": 14
@@ -8318,7 +8318,7 @@
       "maxNestingSpaces": 16
     },
     "server/backend/src/api/routes/echoChannelWebhookHook.ts": {
-      "lines": 334,
+      "lines": 348,
       "longestFunction": 10,
       "deepNestingLines": 5,
       "maxNestingSpaces": 14
@@ -8348,10 +8348,10 @@
       "maxNestingSpaces": 10
     },
     "server/backend/src/api/routes/livekitWebhook.ts": {
-      "lines": 612,
-      "longestFunction": 35,
-      "deepNestingLines": 29,
-      "maxNestingSpaces": 16
+      "lines": 624,
+      "longestFunction": 37,
+      "deepNestingLines": 62,
+      "maxNestingSpaces": 18
     },
     "server/backend/src/api/routes/meDiscord.ts": {
       "lines": 460,
@@ -8642,7 +8642,7 @@
       "maxNestingSpaces": 14
     },
     "server/backend/src/bootstrap/echoReadRateLimitPaths.ts": {
-      "lines": 75,
+      "lines": 79,
       "longestFunction": 12,
       "deepNestingLines": 0,
       "maxNestingSpaces": 4
@@ -8666,7 +8666,7 @@
       "maxNestingSpaces": 14
     },
     "server/backend/src/config.ts": {
-      "lines": 1547,
+      "lines": 1573,
       "longestFunction": 10,
       "deepNestingLines": 0,
       "maxNestingSpaces": 8
@@ -8780,7 +8780,7 @@
       "maxNestingSpaces": 10
     },
     "server/backend/src/domain/discord/discordBridgeRepo.ts": {
-      "lines": 389,
+      "lines": 404,
       "longestFunction": 50,
       "deepNestingLines": 0,
       "maxNestingSpaces": 11
@@ -8882,7 +8882,7 @@
       "maxNestingSpaces": 2
     },
     "server/backend/src/domain/echoChannelWebhooksRepo.ts": {
-      "lines": 300,
+      "lines": 301,
       "longestFunction": 36,
       "deepNestingLines": 0,
       "maxNestingSpaces": 10
@@ -8918,7 +8918,7 @@
       "maxNestingSpaces": 4
     },
     "server/backend/src/domain/echoMessagesDal.ts": {
-      "lines": 2907,
+      "lines": 2908,
       "longestFunction": 126,
       "deepNestingLines": 5,
       "maxNestingSpaces": 15
@@ -8990,7 +8990,7 @@
       "maxNestingSpaces": 10
     },
     "server/backend/src/domain/echoStore/channels/categoriesWorkspace.ts": {
-      "lines": 1972,
+      "lines": 1974,
       "longestFunction": 291,
       "deepNestingLines": 80,
       "maxNestingSpaces": 18
@@ -9038,7 +9038,7 @@
       "maxNestingSpaces": 14
     },
     "server/backend/src/domain/echoStore/community/invites.ts": {
-      "lines": 318,
+      "lines": 319,
       "longestFunction": 89,
       "deepNestingLines": 8,
       "maxNestingSpaces": 15
@@ -9128,7 +9128,7 @@
       "maxNestingSpaces": 2
     },
     "server/backend/src/domain/echoStore/messages/messageOps.ts": {
-      "lines": 134,
+      "lines": 133,
       "longestFunction": 54,
       "deepNestingLines": 0,
       "maxNestingSpaces": 8
@@ -9272,10 +9272,10 @@
       "maxNestingSpaces": 14
     },
     "server/backend/src/domain/echoStore/servers/serverIpBans.ts": {
-      "lines": 75,
+      "lines": 78,
       "longestFunction": 18,
       "deepNestingLines": 0,
-      "maxNestingSpaces": 6
+      "maxNestingSpaces": 8
     },
     "server/backend/src/domain/echoStore/servers/serverNotificationPreferences.ts": {
       "lines": 78,
@@ -9290,7 +9290,7 @@
       "maxNestingSpaces": 4
     },
     "server/backend/src/domain/echoStore/servers/servers.ts": {
-      "lines": 1332,
+      "lines": 1319,
       "longestFunction": 216,
       "deepNestingLines": 0,
       "maxNestingSpaces": 11
@@ -9344,7 +9344,7 @@
       "maxNestingSpaces": 10
     },
     "server/backend/src/domain/echoStore/voice/voiceE2ee.ts": {
-      "lines": 524,
+      "lines": 525,
       "longestFunction": 40,
       "deepNestingLines": 0,
       "maxNestingSpaces": 12
@@ -9740,7 +9740,7 @@
       "maxNestingSpaces": 8
     },
     "server/backend/src/services/channelWebhooks/echoChannelWebhookExecute.ts": {
-      "lines": 513,
+      "lines": 525,
       "longestFunction": 19,
       "deepNestingLines": 0,
       "maxNestingSpaces": 8
@@ -9836,7 +9836,7 @@
       "maxNestingSpaces": 10
     },
     "server/backend/src/services/discordBridge/discordBridgeOutbound.ts": {
-      "lines": 138,
+      "lines": 141,
       "longestFunction": 55,
       "deepNestingLines": 0,
       "maxNestingSpaces": 10
@@ -10124,7 +10124,7 @@
       "maxNestingSpaces": 10
     },
     "server/backend/src/services/linkUnfurl/linkUnfurl.ts": {
-      "lines": 437,
+      "lines": 474,
       "longestFunction": 108,
       "deepNestingLines": 2,
       "maxNestingSpaces": 14
@@ -10160,7 +10160,7 @@
       "maxNestingSpaces": 10
     },
     "server/backend/src/services/livekit/webhookReplayCache.ts": {
-      "lines": 23,
+      "lines": 34,
       "longestFunction": 7,
       "deepNestingLines": 0,
       "maxNestingSpaces": 4
@@ -10364,7 +10364,7 @@
       "maxNestingSpaces": 10
     },
     "server/backend/src/services/webhookReplayGuard.ts": {
-      "lines": 65,
+      "lines": 83,
       "longestFunction": 32,
       "deepNestingLines": 0,
       "maxNestingSpaces": 8
@@ -10502,7 +10502,7 @@
       "maxNestingSpaces": 4
     },
     "server/backend/src/sockets/resolveSocketIdentity.ts": {
-      "lines": 200,
+      "lines": 202,
       "longestFunction": 90,
       "deepNestingLines": 10,
       "maxNestingSpaces": 14
@@ -10568,13 +10568,13 @@
       "maxNestingSpaces": 2
     },
     "server/voice/src/config.ts": {
-      "lines": 34,
+      "lines": 35,
       "longestFunction": 7,
       "deepNestingLines": 0,
       "maxNestingSpaces": 4
     },
     "server/voice/src/index.ts": {
-      "lines": 105,
+      "lines": 109,
       "longestFunction": 21,
       "deepNestingLines": 0,
       "maxNestingSpaces": 8

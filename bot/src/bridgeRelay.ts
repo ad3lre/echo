@@ -10,6 +10,7 @@ import { parseMinInteger } from './util/numberParsing.js';
 
 let cachedAllowlist: Set<string> = new Set();
 let allowlistGuildByChannel = new Map<string, string>();
+let allowlistRefreshing = false;
 let allowlistReadyResolve: (() => void) | null = null;
 const allowlistReady = new Promise<void>((resolve) => {
   allowlistReadyResolve = resolve;
@@ -137,54 +138,54 @@ async function backfillChannel(
 }
 
 async function refreshAllowlist(client: Client): Promise<void> {
-  const body = await getEchoWebhookJson<{ channels?: unknown }>(
-    '/api/v1/hooks/discord-bridge/allowlist',
-    'bridge',
-  );
-  if (!body) {
-    noteAllowlistRefresh(false, cachedAllowlist.size);
+  if (allowlistRefreshing) return;
+  allowlistRefreshing = true;
+  try {
+    const body = await getEchoWebhookJson<{ channels?: unknown }>(
+      '/api/v1/hooks/discord-bridge/allowlist',
+      'bridge',
+    );
+    if (!body) {
+      noteAllowlistRefresh(false, cachedAllowlist.size);
+      return;
+    }
+    const chans = body.channels;
+    if (!Array.isArray(chans)) {
+      noteAllowlistRefresh(false, cachedAllowlist.size);
+      return;
+    }
+    const next = new Set<string>();
+    const guildMap = new Map<string, string>();
+    for (const item of chans) {
+      if (!item || typeof item !== 'object') continue;
+      const o = item as Record<string, unknown>;
+      const gid =
+        typeof o.discordGuildId === 'string' ? o.discordGuildId.trim() : '';
+      const cid =
+        typeof o.discordChannelId === 'string' ? o.discordChannelId.trim() : '';
+      if (gid && cid) {
+        next.add(cid);
+        guildMap.set(cid, gid);
+      }
+    }
+    const added: string[] = [];
+    for (const cid of next) {
+      if (!cachedAllowlist.has(cid)) added.push(cid);
+    }
+    cachedAllowlist = next;
+    allowlistGuildByChannel = guildMap;
+    noteAllowlistRefresh(true, next.size);
     if (allowlistReadyResolve) {
       allowlistReadyResolve();
       allowlistReadyResolve = null;
     }
-    return;
-  }
-  const chans = body.channels;
-  if (!Array.isArray(chans)) {
-    noteAllowlistRefresh(false, cachedAllowlist.size);
-    if (allowlistReadyResolve) {
-      allowlistReadyResolve();
-      allowlistReadyResolve = null;
-    }
-    return;
-  }
-  const next = new Set<string>();
-  const guildMap = new Map<string, string>();
-  for (const item of chans) {
-    if (!item || typeof item !== 'object') continue;
-    const o = item as Record<string, unknown>;
-    const gid =
-      typeof o.discordGuildId === 'string' ? o.discordGuildId.trim() : '';
-    const cid =
-      typeof o.discordChannelId === 'string' ? o.discordChannelId.trim() : '';
-    if (gid && cid) {
-      next.add(cid);
-      guildMap.set(cid, gid);
-    }
-  }
-  const added: string[] = [];
-  for (const cid of next) {
-    if (!cachedAllowlist.has(cid)) added.push(cid);
-  }
-  cachedAllowlist = next;
-  allowlistGuildByChannel = guildMap;
-  noteAllowlistRefresh(true, next.size);
-  if (allowlistReadyResolve) {
-    allowlistReadyResolve();
-    allowlistReadyResolve = null;
-  }
-  for (const cid of added) {
-    void backfillChannel(client, cid);
+    void (async () => {
+      for (const cid of added) {
+        await backfillChannel(client, cid);
+      }
+    })();
+  } finally {
+    allowlistRefreshing = false;
   }
 }
 

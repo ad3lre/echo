@@ -11,12 +11,16 @@ export async function sleep(ms: number): Promise<void> {
 export async function fetchWithRetry(
   url: string,
   init: RequestInit | undefined,
-  opts: { maxRetries?: number } = {},
+  opts: { maxRetries?: number; timeoutMs?: number } = {},
 ): Promise<Response> {
   const maxRetries = opts.maxRetries ?? 5;
+  const timeoutMs = opts.timeoutMs ?? 20_000;
   let attempt = 0;
   for (;;) {
-    const res = await fetch(url, init);
+    const res = await fetch(url, {
+      ...init,
+      signal: init?.signal ?? AbortSignal.timeout(timeoutMs),
+    });
     if (res.status !== 429) return res;
     attempt += 1;
     if (attempt > maxRetries) return res;

@@ -69,14 +69,20 @@ public struct EchoHomeClient: Sendable {
     currentUserID: String? = nil,
     before: String? = nil,
     after: String? = nil,
+    around: String? = nil,
     limit: Int = 50
   ) async throws -> EchoMessagePage {
     let pageLimit = min(max(limit, 1), 100)
     var queryItems = [URLQueryItem(name: "limit", value: String(pageLimit))]
-    if let after, !after.isEmpty {
-      queryItems.append(URLQueryItem(name: "after", value: after))
-    } else if let before, !before.isEmpty {
-      queryItems.append(URLQueryItem(name: "before", value: before))
+    let aroundID = around?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let afterID = after?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let beforeID = before?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if !aroundID.isEmpty {
+      queryItems.append(URLQueryItem(name: "around", value: aroundID))
+    } else if !afterID.isEmpty {
+      queryItems.append(URLQueryItem(name: "after", value: afterID))
+    } else if !beforeID.isEmpty {
+      queryItems.append(URLQueryItem(name: "before", value: beforeID))
     }
     let response: EchoHomeMessagesResponse = try await request(
       path: "/channels/\(escaped(channelID))/messages",
@@ -89,10 +95,13 @@ public struct EchoHomeClient: Sendable {
     // Pagination is determined by the server page size, not the number of
     // payloads that survived defensive validation above. Otherwise one
     // malformed row in a full page would incorrectly hide all older messages.
-    let pagingOlder = after == nil || after?.isEmpty == true
+    let fullPage = response.messages.count >= pageLimit
+    let usedAround = !aroundID.isEmpty
+    let pagingOlder = usedAround || afterID.isEmpty
     return EchoMessagePage(
       messages: messages,
-      hasMoreBefore: pagingOlder && response.messages.count >= pageLimit
+      hasMoreBefore: pagingOlder && fullPage,
+      hasMoreAfter: (usedAround || !afterID.isEmpty) && fullPage
     )
   }
 

@@ -1,0 +1,242 @@
+/* Soft missing-media placeholder — no light-mode shadows. */
+
+.soft-missing {
+  --soft-missing-mist: #e8f2ef;
+  --soft-missing-foam: #d7ebe6;
+  --soft-missing-sky: #dce8f4;
+  --soft-missing-ink: rgb(40 64 72 / 0.55);
+  --soft-missing-mark: rgb(70 120 110 / 0.28);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  /* Intrinsic media tile — stops attachment height:100% from collapsing/stretching. */
+  aspect-ratio: 16 / 10;
+  height: auto;
+  max-width: 100%;
+  max-height: min(360px, 52vh);
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      120% 90% at 18% 88%,
+      var(--soft-missing-foam),
+      transparent 58%
+    ),
+    radial-gradient(
+      100% 80% at 86% 12%,
+      var(--soft-missing-sky),
+      transparent 55%
+    ),
+    linear-gradient(
+      155deg,
+      var(--soft-missing-mist),
+      var(--soft-missing-sky) 58%,
+      var(--soft-missing-foam)
+    );
+  color: var(--soft-missing-ink);
+}
+
+/* Parent already owns the box (thumbs, fixed cells). */
+.soft-missing.is-fill {
+  aspect-ratio: unset;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+}
+
+[data-theme='dark'] .soft-missing,
+:root:not([data-theme='light']):not([data-theme='sun']):not([data-theme='oled'])
+  .soft-missing {
+  --soft-missing-mist: #222c34;
+  --soft-missing-foam: #2a3840;
+  --soft-missing-sky: #263444;
+  --soft-missing-ink: rgb(200 220 220 / 0.7);
+  --soft-missing-mark: rgb(130 190 180 / 0.28);
+}
+
+[data-theme='sun'] .soft-missing,
+[data-theme='light'][data-echo-light-variant='sunny'] .soft-missing {
+  --soft-missing-mist: #fff6e4;
+  --soft-missing-foam: #ffe9c8;
+  --soft-missing-sky: #ffe7d2;
+  --soft-missing-ink: rgb(120 70 30 / 0.5);
+  --soft-missing-mark: rgb(190 120 50 / 0.22);
+}
+
+[data-theme='oled'] .soft-missing {
+  --soft-missing-mist: #12161c;
+  --soft-missing-foam: #1a2028;
+  --soft-missing-sky: #161c26;
+  --soft-missing-ink: rgb(180 200 210 / 0.65);
+  --soft-missing-mark: rgb(110 170 160 / 0.22);
+}
+
+/* Soft grain / paper wash — CSS only. */
+.soft-missing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle at 20% 30%,
+      rgb(255 255 255 / 0.28) 0 1px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 70% 60%,
+      rgb(255 255 255 / 0.16) 0 1px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 40% 80%,
+      rgb(0 0 0 / 0.05) 0 1px,
+      transparent 1.5px
+    );
+  background-size:
+    18px 18px,
+    22px 22px,
+    16px 16px;
+  mix-blend-mode: soft-light;
+}
+
+.soft-missing__marks {
+  position: absolute;
+  inset: 12% 14%;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.soft-missing__path {
+  fill: none;
+  stroke: var(--soft-missing-mark);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 3 7;
+  animation: soft-missing-dash 14s linear infinite;
+}
+
+.soft-missing__dot {
+  fill: var(--soft-missing-mark);
+}
+
+.soft-missing__stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(70%, 200px);
+  padding: 0 8px;
+}
+
+.soft-missing__art {
+  width: 100%;
+  max-width: 128px;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 22px;
+  opacity: 0.96;
+  filter: saturate(0.95);
+  animation: soft-missing-float 5.6s ease-in-out infinite;
+}
+
+.soft-missing__label {
+  margin: 0;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--surface-strong, #1a1f28) 78%,
+    transparent
+  );
+  color: var(--ink-muted, var(--soft-missing-ink));
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(8px) saturate(1.05);
+  -webkit-backdrop-filter: blur(8px) saturate(1.05);
+}
+
+.soft-missing.is-compact .soft-missing__stage {
+  width: min(78%, 96px);
+  gap: 0;
+  padding: 0;
+}
+
+.soft-missing.is-compact .soft-missing__label {
+  display: none;
+}
+
+.soft-missing.is-compact .soft-missing__art {
+  max-width: 72px;
+  border-radius: 16px;
+}
+
+.soft-missing.is-compact .soft-missing__marks {
+  inset: 8% 10%;
+  opacity: 0.4;
+}
+
+/* Attachment / embed hero frames keep a calm landscape card. */
+.soft-missing.is-media {
+  border-radius: 12px;
+  border: 1px solid var(--border-soft, rgb(255 255 255 / 0.06));
+  max-height: min(320px, 48vh);
+}
+
+.soft-missing.is-media .soft-missing__art {
+  max-width: 112px;
+}
+
+/* Strip inherited img utility classes that break the tile. */
+.soft-missing.ch-att-img,
+.soft-missing.ch-embed-thumb-img,
+.soft-missing.ch-embed-image-img {
+  object-fit: unset;
+  display: grid;
+  max-height: min(320px, 48vh);
+}
+
+.soft-missing.ch-embed-thumb-img {
+  aspect-ratio: unset;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: inherit;
+}
+
+@keyframes soft-missing-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes soft-missing-dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soft-missing__art,
+  .soft-missing__path {
+    animation: none;
+  }
+}

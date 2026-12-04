@@ -39,6 +39,7 @@ import {
   getAnchorMessageIdFromViewport,
   isAtScrollTopCeiling,
   measureMessageTopInContainer,
+  resolvePrependRestoreStrategy,
   restorePrependScroll,
   type PrependSnapshot,
 } from '@/features/chat/domain/messageListPrependAnchor';
@@ -927,39 +928,83 @@ async function loadOlderWithTransaction(
     });
     if (performance.mark)
       performance.mark(`messagelist-prepend-nexttick-${txId}`);
-    restoreRan = true;
-    const restore = restorePrependScroll(el, snapshot);
-    scrollObservation.scrollTop = el.scrollTop;
-    const anchorAfter = measureMessageTopInContainer(
-      el,
-      snapshot.anchorMessageId,
-    );
-    const anchorDriftPx =
-      anchorAfter != null
-        ? Math.abs(anchorAfter - snapshot.anchorTopBefore)
-        : null;
-    const anchorRestoreOk =
-      anchorAfter != null &&
-      anchorDriftPx != null &&
-      anchorDriftPx <= ANCHOR_DRIFT_THRESHOLD_PX;
-    lastAnchorRestoreOk = anchorRestoreOk;
-    logMessageList('prepend', 'prepend_restore', {
-      txId,
-      heightDeltaApplied: restore.heightDeltaApplied,
-      anchorSnapDeltaApplied: restore.anchorSnapDeltaApplied,
-      anchorSnapPassesUsed: restore.anchorSnapPassesUsed,
-      anchorTopAfter: anchorAfter,
-      expectedAnchorTop: snapshot.anchorTopBefore,
-      anchorDriftPx,
-      driftThresholdPx: ANCHOR_DRIFT_THRESHOLD_PX,
-      anchorRestoreOk,
-      outcomeOk: anchorRestoreOk,
-      expectation:
-        'anchor message stays at same visual offset (drift ≤ driftThresholdPx after bounded snaps)',
-      scrollTop: el.scrollTop,
-      scrollHeight: el.scrollHeight,
-      clientHeight: el.clientHeight,
+    if (!isPrependTransactionCurrent(channelId, txId)) {
+      logMessageList('prepend', 'prepend_tx_restore_skipped', {
+        txId,
+        reason: 'transaction_no_longer_current_after_layout',
+        outcomeOk: false,
+      });
+      return;
+    }
+    const restoreStrategy = resolvePrependRestoreStrategy({
+      scrollTopBefore: snapshot.scrollTopBefore,
+      scrollTopNow: el.scrollTop,
+      distanceFromBottomPx: distanceFromBottomPx(),
+      nearBottomPx: NEAR_BOTTOM_PX,
+      followNewMessagesToBottom: followNewMessagesToBottom.value,
     });
+    if (restoreStrategy === 'pin-bottom') {
+      restoreRan = true;
+      lastAnchorRestoreOk = true;
+      logMessageList('prepend', 'prepend_restore_yielded', {
+        txId,
+        strategy: restoreStrategy,
+        scrollTopBefore: snapshot.scrollTopBefore,
+        scrollTopNow: el.scrollTop,
+        distFromBottomPx: distanceFromBottomPx(),
+        followNewMessagesToBottom: followNewMessagesToBottom.value,
+        outcomeOk: true,
+        expectation:
+          'user scrolled to / is following bottom during loadOlder — do not yank to pre-fetch anchor',
+      });
+      // User drove here (jump / scroll-to-bottom) — must win over settle-window blocks.
+      commitScrollToLatest({ smooth: false, intent: 'user-intent' });
+      scrollObservation.scrollTop = el.scrollTop;
+    } else {
+      restoreRan = true;
+      const restore = restorePrependScroll(
+        el,
+        snapshot,
+        ANCHOR_DRIFT_THRESHOLD_PX,
+        { skipAnchorSnap: restoreStrategy === 'height-delta-only' },
+      );
+      scrollObservation.scrollTop = el.scrollTop;
+      const anchorAfter = measureMessageTopInContainer(
+        el,
+        snapshot.anchorMessageId,
+      );
+      const anchorDriftPx =
+        anchorAfter != null
+          ? Math.abs(anchorAfter - snapshot.anchorTopBefore)
+          : null;
+      const anchorRestoreOk =
+        restoreStrategy === 'height-delta-only'
+          ? true
+          : anchorAfter != null &&
+            anchorDriftPx != null &&
+            anchorDriftPx <= ANCHOR_DRIFT_THRESHOLD_PX;
+      lastAnchorRestoreOk = anchorRestoreOk;
+      logMessageList('prepend', 'prepend_restore', {
+        txId,
+        strategy: restoreStrategy,
+        heightDeltaApplied: restore.heightDeltaApplied,
+        anchorSnapDeltaApplied: restore.anchorSnapDeltaApplied,
+        anchorSnapPassesUsed: restore.anchorSnapPassesUsed,
+        anchorTopAfter: anchorAfter,
+        expectedAnchorTop: snapshot.anchorTopBefore,
+        anchorDriftPx,
+        driftThresholdPx: ANCHOR_DRIFT_THRESHOLD_PX,
+        anchorRestoreOk,
+        outcomeOk: anchorRestoreOk,
+        expectation:
+          restoreStrategy === 'height-delta-only'
+            ? 'user scrolled down during fetch — height delta only, no anchor yank'
+            : 'anchor message stays at same visual offset (drift ≤ driftThresholdPx after bounded snaps)',
+        scrollTop: el.scrollTop,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+      });
+    }
   } finally {
     olderFetchSkeletonActive.value = false;
     finalizePrependTransaction(channelId, txId);

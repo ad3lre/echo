@@ -12,15 +12,25 @@ struct EchoDmMessageRequestsView: View {
   var onClose: (() -> Void)? = nil
   @State private var searchText = ""
 
+  private var openChannelIDs: Set<String> {
+    Set(model.snapshot?.conversations.map(\.channelID) ?? [])
+  }
+
+  private var visibleRequests: [EchoMessageRequest] {
+    EchoMessageRequestListFilter.visible(
+      model.messageRequests, excludingChannelIDs: openChannelIDs)
+  }
+
   private var filtered: [EchoMessageRequest] {
-    EchoMessageRequestListFilter.filtered(model.messageRequests, query: searchText)
+    EchoMessageRequestListFilter.filtered(
+      model.messageRequests, query: searchText, excludingChannelIDs: openChannelIDs)
   }
 
   var body: some View {
     VStack(spacing: 0) {
       header
       Group {
-        if let error = model.messageRequestError, model.messageRequests.isEmpty {
+        if let error = model.messageRequestError, visibleRequests.isEmpty {
           ContentUnavailableView {
             Label(
               EchoCopy.string("Couldn’t load message requests"),
@@ -32,7 +42,7 @@ struct EchoDmMessageRequestsView: View {
               Task { await model.loadMessageRequests() }
             }
           }
-        } else if model.messageRequests.isEmpty {
+        } else if visibleRequests.isEmpty {
           ContentUnavailableView(
             EchoCopy.string("No message requests"),
             systemImage: "bubble.left.and.bubble.right",
@@ -51,7 +61,7 @@ struct EchoDmMessageRequestsView: View {
                 onIgnore: {
                   Task {
                     if await model.ignoreMessageRequest(request) {
-                      if model.messageRequests.isEmpty { onClose?() }
+                      if model.visibleMessageRequestCount == 0 { onClose?() }
                     }
                   }
                 },

@@ -2,6 +2,16 @@ import EchoDomain
 import EchoNetworking
 import SwiftUI
 
+enum EchoExploreBanner {
+  /// Web `bannerFor`: real banner, else icon — never leave the strip blank.
+  static func displayURL(for server: EchoDirectoryServer) -> String? {
+    let banner = server.bannerURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if !banner.isEmpty { return banner }
+    let icon = server.iconURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return icon.isEmpty ? nil : icon
+  }
+}
+
 struct EchoExploreTagChip: View {
   let title: String
   let count: Int?
@@ -14,13 +24,24 @@ struct EchoExploreTagChip: View {
         Text(title)
         if let count {
           Text("\(count)")
-            .foregroundStyle(EchoTheme.Color.ink(selected ? 0.70 : 0.40))
+            .foregroundStyle(
+              selected ? EchoTheme.Color.onAccent.opacity(0.78) : EchoTheme.Color.ink(0.40))
         }
       }
       .font(.system(size: 12, weight: selected ? .bold : .semibold, design: .rounded))
-      .foregroundStyle(EchoTheme.Color.ink(selected ? 0.94 : 0.48))
-      .padding(.horizontal, 10)
-      .frame(height: 30)
+      .foregroundStyle(selected ? EchoTheme.Color.onAccent : EchoTheme.Color.ink(0.55))
+      .padding(.horizontal, 12)
+      .frame(height: 32)
+      .background(
+        selected
+          ? EchoTheme.Color.signInBlue.opacity(0.92)
+          : EchoTheme.Color.ink(0.07),
+        in: Capsule(style: .continuous)
+      )
+      .overlay {
+        Capsule(style: .continuous)
+          .stroke(EchoTheme.Color.ink(selected ? 0 : 0.08), lineWidth: 1)
+      }
     }
     .buttonStyle(.plain)
   }
@@ -50,10 +71,15 @@ struct EchoExploreFeaturedCard: View {
     .accessibilityLabel(isJoined ? EchoCopy.string("Open") : EchoCopy.string("Join"))
   }
 
+  /// Web `bannerFor`: real banner, else icon — never leave the strip blank.
+  private var displayBannerURL: String? {
+    EchoExploreBanner.displayURL(for: listed.server)
+  }
+
   private var featuredCardBody: some View {
     VStack(alignment: .leading, spacing: 0) {
       EchoServerBannerStrip(
-        bannerURL: listed.server.bannerURL ?? listed.server.iconURL,
+        bannerURL: displayBannerURL,
         baseURL: baseURL,
         accessToken: accessToken,
         height: 112
@@ -66,6 +92,15 @@ struct EchoExploreFeaturedCard: View {
           startPoint: .topLeading,
           endPoint: .bottomTrailing
         )
+      }
+      .overlay(alignment: .bottom) {
+        LinearGradient(
+          colors: [.clear, (isLight ? Color.white : EchoTheme.Color.canvas).opacity(0.55)],
+          startPoint: .top,
+          endPoint: .bottom
+        )
+        .frame(height: 36)
+        .allowsHitTesting(false)
       }
 
       HStack(alignment: .top, spacing: 10) {
@@ -89,6 +124,7 @@ struct EchoExploreFeaturedCard: View {
             .font(.system(size: 11, weight: .regular, design: .rounded))
             .foregroundStyle(EchoTheme.Color.ink(0.48))
             .lineLimit(2)
+            .frame(minHeight: 28, alignment: .topLeading)
           Text(memberLabel(listed.memberCount))
             .font(.system(size: 10, weight: .bold, design: .rounded))
             .foregroundStyle(EchoTheme.Color.ink(0.42))
@@ -130,59 +166,74 @@ struct EchoExploreServerCard: View {
 
   /// Web `bannerFor`: real banner, else icon — never leave the strip blank.
   private var displayBannerURL: String? {
-    let banner = listed.server.bannerURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    if !banner.isEmpty { return banner }
-    let icon = listed.server.iconURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    return icon.isEmpty ? nil : icon
+    EchoExploreBanner.displayURL(for: listed.server)
+  }
+
+  /// Fixed web `h-36` / `sm:h-40` strip — every card shares the same banner band.
+  private var bannerHeight: CGFloat {
+    #if os(macOS)
+      160
+    #else
+      144
+    #endif
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      ZStack(alignment: .bottomLeading) {
+      // Banner only — icon + member chip sit on the web-style overlap row below.
+      ZStack(alignment: .bottom) {
         EchoServerBannerStrip(
           bannerURL: displayBannerURL,
           baseURL: baseURL,
           accessToken: accessToken,
-          height: 144
+          height: bannerHeight
         ) {
           bannerFallback
         }
 
-        // Scrim only at the bottom (web explore banner fade) — must not expand
-        // to the full ZStack or it paints the whole strip empty/dark.
-        VStack(spacing: 0) {
-          Spacer(minLength: 0)
-          LinearGradient(
-            colors: [
-              .clear,
-              (isLight ? Color.white : EchoTheme.Color.canvas).opacity(isLight ? 0.35 : 0.72),
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-          )
-          .frame(height: 40)
-        }
+        LinearGradient(
+          colors: [
+            .clear,
+            (isLight ? Color.white : EchoTheme.Color.canvas).opacity(isLight ? 0.28 : 0.70),
+          ],
+          startPoint: .top,
+          endPoint: .bottom
+        )
+        .frame(height: 56)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .allowsHitTesting(false)
 
-        EchoServerIcon(
-          iconURL: listed.server.iconURL,
-          name: listed.name,
-          baseURL: baseURL,
-          accessToken: accessToken,
-          bannerURL: listed.server.bannerURL,
-          cornerRadius: 18
-        )
-        .frame(width: 72, height: 72)
-        .overlay(
-          RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .stroke(EchoTheme.Color.canvas, lineWidth: 3)
-        )
-        .padding(.leading, 16)
-        .offset(y: 28)
+        if listed.voiceParticipantCount > 0 {
+          Text(voiceLabel(listed.voiceParticipantCount))
+            .font(.system(size: 10, weight: .semibold, design: .rounded))
+            .foregroundStyle(Color.white.opacity(0.95))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color.green.opacity(0.78), in: Capsule())
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .allowsHitTesting(false)
+        }
       }
+      .frame(height: bannerHeight)
+      .clipped()
 
       VStack(alignment: .leading, spacing: 0) {
-        HStack(alignment: .bottom) {
+        // Web `-mt-12` overlap: icon + member count share one header row.
+        HStack(alignment: .bottom, spacing: 12) {
+          EchoServerIcon(
+            iconURL: listed.server.iconURL,
+            name: listed.name,
+            baseURL: baseURL,
+            accessToken: accessToken,
+            bannerURL: listed.server.bannerURL,
+            cornerRadius: 18
+          )
+          .frame(width: 72, height: 72)
+          .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+              .stroke(EchoTheme.Color.canvas, lineWidth: 3)
+          )
           Spacer(minLength: 0)
           Text(memberLabel(listed.memberCount))
             .font(.system(size: 10, weight: .bold, design: .rounded))
@@ -196,27 +247,23 @@ struct EchoExploreServerCard: View {
               in: Capsule()
             )
             .overlay(Capsule().stroke(EchoTheme.Color.ink(0.08), lineWidth: 1))
+            .padding(.bottom, 4)
         }
-        .padding(.top, 10)
+        .padding(.top, -36)
 
         Text(listed.name)
           .font(.system(size: 18, weight: .bold, design: .rounded))
           .foregroundStyle(EchoTheme.Color.ink(0.94))
           .lineLimit(2)
-          .padding(.top, 12)
+          .frame(minHeight: 44, alignment: .topLeading)
+          .padding(.top, 14)
 
         Text(listed.blurb)
           .font(.system(size: 13, weight: .regular, design: .rounded))
           .foregroundStyle(EchoTheme.Color.ink(0.52))
           .lineLimit(3)
+          .frame(minHeight: 54, alignment: .topLeading)
           .padding(.top, 8)
-
-        if listed.voiceParticipantCount > 0 {
-          Text(voiceLabel(listed.voiceParticipantCount))
-            .font(.system(size: 12, weight: .semibold, design: .rounded))
-            .foregroundStyle(Color.cyan.opacity(0.9))
-            .padding(.top, 8)
-        }
 
         if !listed.tags.isEmpty {
           ScrollView(.horizontal, showsIndicators: false) {
@@ -235,7 +282,11 @@ struct EchoExploreServerCard: View {
             }
           }
           .padding(.top, 12)
+        } else {
+          Color.clear.frame(height: 36).padding(.top, 12)
         }
+
+        Spacer(minLength: 0)
 
         Rectangle()
           .fill(EchoTheme.Color.ink(0.08))
@@ -248,7 +299,9 @@ struct EchoExploreServerCard: View {
       }
       .padding(.horizontal, 16)
       .padding(.bottom, 16)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
+    .frame(maxWidth: .infinity, minHeight: 360, alignment: .top)
     .background {
       // Solid elevated fill — per-card materials were a major Explore switch hitch.
       // Shadow lives on the shape only; on the whole card it forced an offscreen

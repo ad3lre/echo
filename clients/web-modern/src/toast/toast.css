@@ -1,0 +1,383 @@
+/* Soft app toasts — depth from wash/blur/border only (no light-mode shadows). */
+
+.em-toast-viewport {
+  position: fixed;
+  z-index: 320;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  left: auto;
+  bottom: auto;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+  padding: 0;
+}
+
+.em-toast-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.em-toast {
+  --em-toast-tint: color-mix(in srgb, var(--accent) 18%, transparent);
+  position: relative;
+  pointer-events: auto;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background:
+    linear-gradient(165deg, var(--em-toast-tint) 0%, transparent 42%),
+    var(--surface-glass, var(--surface-strong));
+  backdrop-filter: blur(18px) saturate(1.12);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  color: var(--ink);
+  padding: 14px 40px 14px 14px;
+  opacity: 0;
+  transform: translate3d(12px, -8px, 0) scale(0.98);
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.em-toast.has-timer {
+  padding-bottom: 18px;
+}
+
+.em-toast.is-message {
+  /* Let the DM badge sit outside the avatar without toast clipping. */
+  overflow: visible;
+}
+
+html[data-theme='light'] .em-toast {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background:
+    linear-gradient(165deg, var(--em-toast-tint) 0%, transparent 46%), #ffffff;
+  border-color: color-mix(in srgb, var(--border) 70%, #c8ced8);
+}
+
+.em-toast.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.em-toast.is-success {
+  --em-toast-tint: color-mix(in srgb, var(--online) 22%, transparent);
+}
+
+.em-toast.is-warning {
+  --em-toast-tint: color-mix(in srgb, var(--warning-accent) 22%, transparent);
+}
+
+.em-toast.is-error {
+  --em-toast-tint: color-mix(in srgb, var(--danger) 22%, transparent);
+}
+
+.em-toast-default,
+.em-toast-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.em-toast-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--border) 40%, transparent);
+  color: var(--ink-secondary);
+}
+
+.em-toast.is-success .em-toast-icon {
+  background: color-mix(in srgb, var(--online) 18%, transparent);
+  color: var(--online-ink, var(--online));
+}
+
+.em-toast.is-warning .em-toast-icon {
+  background: color-mix(in srgb, var(--warning-accent) 18%, transparent);
+  color: var(--warning-ink);
+}
+
+.em-toast.is-error .em-toast-icon {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger-ink);
+}
+
+.em-toast-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.em-toast-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+}
+
+.em-toast-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--chip);
+  border: 2px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+.em-toast-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.em-toast-avatar-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.em-toast-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  z-index: 2;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink-on-accent, #fff);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 18px;
+  text-align: center;
+  border: 2px solid var(--surface-strong, #1c1f2a);
+}
+
+/* Timer track needs a clip host when the toast itself is overflow:visible. */
+.em-toast.is-message .em-toast-timer {
+  border-radius: 0 0 16px 16px;
+}
+
+html[data-theme='light'] .em-toast-badge {
+  border-color: #fff;
+}
+
+.em-toast-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.em-toast-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.em-toast-subtitle {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.em-toast-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.em-toast-title + .em-toast-body,
+.em-toast-subtitle + .em-toast-body {
+  margin-top: 6px;
+}
+
+.em-toast.is-message .em-toast-body {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.em-toast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.em-toast-quick-reply {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  min-width: 0;
+  width: 100%;
+}
+
+.em-toast-quick-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--border) 22%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+html[data-theme='light'] .em-toast-quick-input {
+  background: color-mix(in srgb, var(--border) 35%, #fff);
+  border-color: color-mix(in srgb, var(--border) 65%, #c8ced8);
+}
+
+.em-toast-quick-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.em-toast-quick-input:focus {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-soft));
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+html[data-theme='light'] .em-toast-quick-input:focus {
+  background: color-mix(in srgb, var(--accent) 6%, #fff);
+}
+
+.em-toast-quick-send {
+  flex: 0 0 auto;
+  min-width: 4.5rem;
+}
+
+.em-toast.has-quick-reply {
+  min-width: min(420px, calc(100vw - 32px));
+}
+
+.em-toast-action {
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: color-mix(in srgb, var(--border) 28%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.em-toast-action:hover {
+  background: color-mix(in srgb, var(--border) 42%, transparent);
+}
+
+.em-toast-action.is-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--ink-on-accent, #fff);
+}
+
+.em-toast-action.is-primary:hover {
+  background: var(--accent-hover);
+}
+
+.em-toast-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.em-toast-close:hover {
+  background: color-mix(in srgb, var(--border) 40%, transparent);
+  color: var(--ink);
+}
+
+.em-toast-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+.em-toast-timer {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  height: 3px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 55%, transparent);
+  pointer-events: none;
+}
+
+html[data-theme='light'] .em-toast-timer {
+  background: color-mix(in srgb, var(--border) 70%, #d5dae3);
+}
+
+.em-toast-timer-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent) 78%, transparent);
+  transition: opacity 160ms ease;
+  will-change: transform;
+}
+
+.em-toast.is-success .em-toast-timer-bar {
+  background: color-mix(in srgb, var(--online) 82%, transparent);
+}
+
+.em-toast.is-warning .em-toast-timer-bar {
+  background: color-mix(in srgb, var(--warning-accent) 82%, transparent);
+}
+
+.em-toast.is-error .em-toast-timer-bar {
+  background: color-mix(in srgb, var(--danger) 82%, transparent);
+}
+
+.em-toast-timer.is-paused .em-toast-timer-bar {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .em-toast {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .em-toast-timer-bar {
+    transition: none;
+  }
+}

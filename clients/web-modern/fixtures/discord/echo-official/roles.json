@@ -1,0 +1,260 @@
+[
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1474893563325059144",
+    "name": "Founder",
+    "color": 15850459,
+    "colors": {
+      "primaryColor": 15850459,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": true,
+    "rawPosition": 9,
+    "permissions": "0",
+    "managed": false,
+    "mentionable": false,
+    "flags": 0,
+    "tags": null,
+    "createdTimestamp": 1771712427694
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1474901601968984307",
+    "name": "Partners",
+    "color": 14221157,
+    "colors": {
+      "primaryColor": 14221157,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": true,
+    "rawPosition": 8,
+    "permissions": "0",
+    "managed": false,
+    "mentionable": false,
+    "flags": 0,
+    "tags": null,
+    "createdTimestamp": 1771714344256
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1474895229785084099",
+    "name": "Team",
+    "color": 8631039,
+    "colors": {
+      "primaryColor": 8631039,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": true,
+    "rawPosition": 7,
+    "permissions": "8",
+    "managed": false,
+    "mentionable": false,
+    "flags": 0,
+    "tags": null,
+    "createdTimestamp": 1771712825009
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1489717382812405810",
+    "name": "Desktop",
+    "color": 3447003,
+    "colors": {
+      "primaryColor": 3447003,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": true,
+    "rawPosition": 6,
+    "permissions": "0",
+    "managed": false,
+    "mentionable": false,
+    "flags": 0,
+    "tags": null,
+    "createdTimestamp": 1775246701673
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1489717470364307608",
+    "name": "Android",
+    "color": 2067276,
+    "colors": {
+      "primaryColor": 2067276,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": true,
+    "rawPosition": 5,
+    "permissions": "0",
+    "managed": false,
+    "mentionable": false,
+    "flags": 0,
+    "tags": null,
+    "createdTimestamp": 1775246722547
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1489717526895005799",
+    "name": "IOS",
+    "color": 10181046,
+    "colors": {
+      "primaryColor": 10181046,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": true,
+    "rawPosition": 4,
+    "permissions": "0",
+    "managed": false,
+    "mentionable": false,
+    "flags": 0,
+    "tags": null,
+    "createdTimestamp": 1775246736025
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1474908758785134845",
+    "name": "Supporters",
+    "color": 3066993,
+    "colors": {
+      "primaryColor": 3066993,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": true,
+    "rawPosition": 3,
+    "permissions": "0",
+    "managed": false,
+    "mentionable": false,
+    "flags": 0,
+    "tags": null,
+    "createdTimestamp": 1771716050574
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1474934922069414061",
+    "name": "Quark Logger",
+    "color": 0,
+    "colors": {
+      "primaryColor": 0,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": false,
+    "rawPosition": 2,
+    "permissions": "1374926785710",
+    "managed": true,
+    "mentionable": false,
+    "flags": 0,
+    "tags": {
+      "botId": "704802632660943089"
+    },
+    "createdTimestamp": 1771722288387
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1474935351331258510",
+    "name": "bot",
+    "color": 0,
+    "colors": {
+      "primaryColor": 0,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": false,
+    "rawPosition": 1,
+    "permissions": "0",
+    "managed": false,
+    "mentionable": false,
+    "flags": 0,
+    "tags": null,
+    "createdTimestamp": 1771722390731
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1489721671890895161",
+    "name": "Echo",
+    "color": 0,
+    "colors": {
+      "primaryColor": 0,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": false,
+    "rawPosition": 1,
+    "permissions": "8",
+    "managed": true,
+    "mentionable": false,
+    "flags": 0,
+    "tags": {
+      "botId": "1486429544381415567"
+    },
+    "createdTimestamp": 1775247724269
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1499690669260804107",
+    "name": "TTS Bot",
+    "color": 0,
+    "colors": {
+      "primaryColor": 0,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": false,
+    "rawPosition": 1,
+    "permissions": "274914987072",
+    "managed": true,
+    "mentionable": false,
+    "flags": 0,
+    "tags": {
+      "botId": "513423712582762502"
+    },
+    "createdTimestamp": 1777624518457
+  },
+  {
+    "guild": "1474893318419775539",
+    "icon": null,
+    "unicodeEmoji": null,
+    "id": "1474893318419775539",
+    "name": "@everyone",
+    "color": 0,
+    "colors": {
+      "primaryColor": 0,
+      "secondaryColor": null,
+      "tertiaryColor": null
+    },
+    "hoist": false,
+    "rawPosition": 0,
+    "permissions": "2248473465835073",
+    "managed": false,
+    "mentionable": false,
+    "flags": 0,
+    "tags": null,
+    "createdTimestamp": 1771712369304
+  }
+]

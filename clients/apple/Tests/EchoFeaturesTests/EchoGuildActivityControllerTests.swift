@@ -11,10 +11,15 @@ struct EchoGuildActivityControllerTests {
   private let video = EchoYoutubePlaylistEntry(id: "dQw4w9WgXcQ", title: "A", channelTitle: "C")
   private let video2 = EchoYoutubePlaylistEntry(id: "aqz-KE-bpKQ", title: "B", channelTitle: "C")
 
+  init() {
+    EchoExperimentalVcActivities.testingOverride = true
+  }
+
   private func make(
     youtube: Bool = true, sink: Sink = Sink(),
     search: @escaping @MainActor (String) async throws -> [EchoYoutubePlaylistEntry] = { _ in [] }
   ) -> (EchoGuildActivityController, Sink) {
+    EchoExperimentalVcActivities.testingOverride = true
     let controller = EchoGuildActivityController(
       userID: "u1", youtubeEnabled: youtube, userName: { "Ada" },
       publish: { data in

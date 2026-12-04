@@ -12,6 +12,7 @@ import {
 import { YOUTUBE_INTEGRATION_ENABLED } from '@shared/integrationKillSwitches';
 import { WATCH_TOGETHER_VC_ACTIVITY_ENABLED } from '@shared/integrationKillSwitches';
 import { ECHOED_NAMES_VC_ACTIVITY_ENABLED } from '@shared/vcActivityCatalog';
+import { isVcActivitiesFeatureEnabled } from '@/features/voice/vcActivityFeatureToggle';
 import { prefetchPasskeyLoginOptions } from '@/features/auth/passkeyWebCeremony';
 
 const MORE_SERVERS_PINNED_STORAGE_KEY = 'echo-more-servers-panel-pinned-v1';
@@ -226,6 +227,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityPicker() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'pick',
@@ -238,6 +240,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityYoutubeBrowse() {
+    if (!isVcActivitiesFeatureEnabled) return;
     if (!YOUTUBE_INTEGRATION_ENABLED) {
       openVcActivityPicker();
       return;
@@ -254,6 +257,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityWordle() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'wordle',
@@ -266,6 +270,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityHangman() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'hangman',
@@ -278,6 +283,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivitySkriggles() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'skriggles',
@@ -290,6 +296,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityTicTacToe() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'tic_tac_toe',
@@ -302,6 +309,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityOpenGuessr() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'openguessr',
@@ -314,6 +322,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivitySkribblIo() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'skribbl_io',
@@ -326,6 +335,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityGarticPhone() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'gartic_phone',
@@ -338,6 +348,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityKrunker() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'krunker',
@@ -350,6 +361,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityCodenames() {
+    if (!isVcActivitiesFeatureEnabled) return;
     if (!ECHOED_NAMES_VC_ACTIVITY_ENABLED) {
       openVcActivityPicker();
       return;
@@ -366,6 +378,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityRichup() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'richup',
@@ -378,6 +391,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityGooberDash() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'goober_dash',
@@ -390,6 +404,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivitySmashKarts() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'smash_karts',
@@ -402,6 +417,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityClusterRush() {
+    if (!isVcActivitiesFeatureEnabled) return;
     fullscreenStreamParticipantId.value = null;
     vcActivityUi.value = {
       phase: 'cluster_rush',
@@ -414,6 +430,7 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
   }
 
   function openVcActivityWatchTogether() {
+    if (!isVcActivitiesFeatureEnabled) return;
     if (!WATCH_TOGETHER_VC_ACTIVITY_ENABLED) {
       openVcActivityPicker();
       return;
@@ -710,6 +727,10 @@ export function useAppLayoutLayoutChrome(pfpBarExpanded: Ref<boolean>) {
     updatedAt: number;
     activityPhase?: VcActivityUiPhase;
   }) {
+    if (!isVcActivitiesFeatureEnabled) {
+      closeVcActivity();
+      return;
+    }
     void snapshot.updatedAt;
     const ap = snapshot.activityPhase;
     if (ap === 'closed') {

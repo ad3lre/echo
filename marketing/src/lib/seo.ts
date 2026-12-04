@@ -112,7 +112,7 @@ export function softwareApplicationNode(
     '@type': 'SoftwareApplication',
     name: MARKETING_SITE_NAME,
     applicationCategory: 'CommunicationApplication',
-    operatingSystem: 'Web, Windows, macOS, Linux',
+    operatingSystem: 'Web',
     description,
     url: marketingUrl('/'),
     installUrl: CHAT_APP_ORIGIN,

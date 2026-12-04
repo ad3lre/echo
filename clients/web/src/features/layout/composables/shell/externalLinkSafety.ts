@@ -2,6 +2,7 @@ import { requestAppConfirm } from '@/features/layout/failures/appDialogs';
 import { hostnameMatchesSuffix } from '@/features/chat/composables/hostMatches';
 
 const STORAGE_KEY = 'echo_external_link_ack_v1';
+const MAX_ACKNOWLEDGED_KEYS = 200;
 
 /**
  * Large, widely used hosts where we skip the first-visit warning.
@@ -11,10 +12,8 @@ const TRUSTED_EXTERNAL_HOST_SUFFIXES: readonly string[] = [
   'youtube.com',
   'youtu.be',
   'google.com',
-  'googleusercontent.com',
   'gstatic.com',
   'github.com',
-  'githubusercontent.com',
   'microsoft.com',
   'live.com',
   'office.com',
@@ -39,11 +38,9 @@ const TRUSTED_EXTERNAL_HOST_SUFFIXES: readonly string[] = [
   'discord.gg',
   'discordstatus.com',
   'spotify.com',
-  'dropbox.com',
   'zoom.us',
   'slack.com',
   'notion.so',
-  'notion.site',
   'stripe.com',
   'npmjs.com',
   'stackoverflow.com',
@@ -52,7 +49,6 @@ const TRUSTED_EXTERNAL_HOST_SUFFIXES: readonly string[] = [
   'medium.com',
   'paypal.com',
   'amazon.com',
-  'amazonaws.com',
   'giphy.com',
   'tenor.com',
 ];
@@ -90,7 +86,12 @@ function readAcknowledgedKeys(): Set<string> {
 function persistAcknowledgedKeys(keys: Set<string>): void {
   if (typeof localStorage === 'undefined') return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...keys]));
+    const arr = [...keys];
+    const bounded =
+      arr.length > MAX_ACKNOWLEDGED_KEYS
+        ? arr.slice(arr.length - MAX_ACKNOWLEDGED_KEYS)
+        : arr;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bounded));
   } catch {
     /* quota / private mode */
   }

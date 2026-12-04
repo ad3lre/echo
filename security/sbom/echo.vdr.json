@@ -2,13 +2,53 @@
   "document": {
     "title": "Echo Vulnerability Disclosure Report",
     "product": "echo",
-    "version": "0.1.8",
+    "version": "0.1.16",
     "timestamp": "1970-01-01T00:00:00.000Z",
     "tool": "osv-scanner@2.7.0",
     "spec": "Echo VDR (OSV-backed; accompanies CycloneDX SBOM)"
   },
   "status": "clean",
-  "vulnerabilityCount": 0,
+  "vulnerabilityCount": 3,
   "blockingCount": 0,
-  "vulnerabilities": []
+  "vulnerabilities": [
+    {
+      "id": "GHSA-3v2p-hm54-8qcq",
+      "package": "@opentelemetry/instrumentation-http",
+      "version": "0.220.0",
+      "severity": "moderate",
+      "summary": "OpenTelemetry JavaScript: Insertion of Sensitive Information into Log File and Exposure of Sensitive Information to an Unauthorized Actor in @opentelemetry/instrumentation-http",
+      "status": "accepted_risk",
+      "allowlist": {
+        "expires": "2026-12-24",
+        "reason": "Transitive @opentelemetry/instrumentation-http@0.220.0 via auto-instrumentations; no Echo HTTP log path uses the vulnerable header redaction. Track OTEL bump; unblock media-cdn prod:serve hotfix."
+      },
+      "refs": ["https://osv.dev/GHSA-3v2p-hm54-8qcq"]
+    },
+    {
+      "id": "GHSA-mh32-jxcr-mh9f",
+      "package": "astro",
+      "version": "7.3.8",
+      "severity": "low",
+      "summary": "Astro: XSS via attribute injection in dynamic tag names",
+      "status": "accepted_risk",
+      "allowlist": {
+        "expires": "2026-12-24",
+        "reason": "Astro 7.3.8 marketing-only XSS in dynamic tag names; no user-controlled tag names in Echo marketing site. Await Astro patch."
+      },
+      "refs": ["https://osv.dev/GHSA-mh32-jxcr-mh9f"]
+    },
+    {
+      "id": "GHSA-r3h5-4585-7x3w",
+      "package": "astro",
+      "version": "7.3.8",
+      "severity": "moderate",
+      "summary": "Astro: Image endpoint in @astrojs/node can read files from a case-variant sibling of the output directory on case-sensitive filesystems",
+      "status": "accepted_risk",
+      "allowlist": {
+        "expires": "2026-12-24",
+        "reason": "Astro 7.3.8 @astrojs/node image endpoint case-variant path read; Echo marketing preview does not expose that endpoint publicly. Await Astro patch."
+      },
+      "refs": ["https://osv.dev/GHSA-r3h5-4585-7x3w"]
+    }
+  ]
 }

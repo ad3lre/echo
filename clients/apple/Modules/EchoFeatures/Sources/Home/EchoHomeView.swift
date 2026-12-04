@@ -287,6 +287,10 @@ public struct EchoHomeView: View {
     .padding(.trailing, trailingPad)
     #if os(macOS)
       .animation(.easeOut(duration: 0.18), value: shellChrome.macDmListPanelOpen)
+      .overlay {
+        macProfileEditOverlay(homeModel: homeModel, profile: snapshot.profile)
+      }
+      .animation(.easeOut(duration: 0.16), value: showingProfileEdit)
     #endif
   }
 
@@ -294,22 +298,34 @@ public struct EchoHomeView: View {
   private func homeListColumn(
     _ homeModel: EchoHomeModel, snapshot: EchoHomeSnapshot
   ) -> some View {
-    if showingProfileEdit {
-      EchoProfileEditView(
-        profile: snapshot.profile,
-        baseURL: baseURL,
-        accessToken: sheetAccessToken,
-        currentPresence: homeModel.currentUserPresence,
-        onBannerEffectsChange: { refraction, blur, blackout in
-          homeModel.applyBannerEffects(
-            refraction: refraction, blur: blur, blackout: blackout)
-        },
-        onExit: endProfileEdit
-      )
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-    } else {
-      VStack(spacing: 0) {
-        EchoProfileHeader(
+    #if os(iOS)
+      if showingProfileEdit {
+        EchoProfileEditView(
+          profile: snapshot.profile,
+          baseURL: baseURL,
+          accessToken: sheetAccessToken,
+          currentPresence: homeModel.currentUserPresence,
+          onBannerEffectsChange: { refraction, blur, blackout in
+            homeModel.applyBannerEffects(
+              refraction: refraction, blur: blur, blackout: blackout)
+          },
+          onExit: endProfileEdit
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      } else {
+        homeListColumnContent(homeModel, snapshot: snapshot)
+      }
+    #else
+      homeListColumnContent(homeModel, snapshot: snapshot)
+    #endif
+  }
+
+  @ViewBuilder
+  private func homeListColumnContent(
+    _ homeModel: EchoHomeModel, snapshot: EchoHomeSnapshot
+  ) -> some View {
+    VStack(spacing: 0) {
+      EchoProfileHeader(
           profile: snapshot.profile,
           baseURL: baseURL,
           accessToken: liveMediaAccessToken,
@@ -368,7 +384,7 @@ public struct EchoHomeView: View {
           isNotificationsSelected: showingInbox,
           isMessageRequestsSelected: showingMessageRequests
             || selectedMessageRequest != nil,
-          messageRequestCount: homeModel.messageRequests.count,
+          messageRequestCount: homeModel.visibleMessageRequestCount,
           onOpenMessageRequests: {
             if consumeSearchKeyboardTap() { return }
             Task {
@@ -412,11 +428,6 @@ public struct EchoHomeView: View {
           onOpenGuildEvent: { card in
             if consumeSearchKeyboardTap() { return }
             selectedGuildEventCard = card
-          },
-          onCollapse: {
-            #if os(macOS)
-              shellChrome.setMacDmListPanelOpen(false)
-            #endif
           }
         )
         .modifier(messageRequestsPresentation(homeModel: homeModel))
@@ -442,7 +453,6 @@ public struct EchoHomeView: View {
             }
           )
         }
-      }
     }
   }
 
@@ -557,10 +567,15 @@ public struct EchoHomeView: View {
 
   func openPendingNotificationIfPossible() {
     guard let snapshot = homeModel?.snapshot else { return }
-    if let channelID = pendingNotificationChannelID,
-      let conversation = conversation(matching: channelID, in: snapshot)
-    {
-      selectedConversation = conversation
+    if let channelID = pendingNotificationChannelID {
+      if let conversation = conversation(matching: channelID, in: snapshot) {
+        selectedConversation = conversation
+        pendingNotificationChannelID = nil
+        pendingNotificationURL = nil
+        return
+      }
+      // Guild (or cold DM): shell resolves via EchoMessageJumpRouter.
+      shellChrome.requestOpenChannel(channelID: channelID)
       pendingNotificationChannelID = nil
       pendingNotificationURL = nil
       return

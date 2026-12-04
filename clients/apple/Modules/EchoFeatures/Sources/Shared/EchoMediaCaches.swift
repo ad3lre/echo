@@ -105,6 +105,7 @@ enum EchoMediaCaches {
   static func clear() async {
     await EchoVideoPosterCache.shared.clear()
     await EchoSignedURLCache.shared.clear()
+    await EchoLetterboxMatteCache.shared.clear()
     await EchoImageDataCache.shared.clear()
     EchoDecodedImageCache.shared.clear()
     EchoPDFThumbnailCache.shared.clear()
@@ -366,14 +367,14 @@ final class EchoDecodedImageCache {
   private let maximumCost = 64 * 1024 * 1024
 
   func bitmap(for url: URL) -> EchoDecodedBitmap? {
-    let key = echoStableMediaCacheKey(for: url)
+    let key = echoCanonicalMediaURLString(for: url)
     guard let bitmap = values[key] else { return nil }
     touch(key)
     return bitmap
   }
 
   func insert(_ bitmap: EchoDecodedBitmap, for url: URL) {
-    let key = echoStableMediaCacheKey(for: url)
+    let key = echoCanonicalMediaURLString(for: url)
     if let existing = costs[key] {
       totalCost -= existing
     }
@@ -533,9 +534,11 @@ func echoDownsampledPlatformImage(_ data: Data, maxPixelSize: CGFloat) -> EchoDe
   guard let source = CGImageSourceCreateWithData(data as CFData, options as CFDictionary) else {
     return echoFullDecodeBitmap(data)
   }
-  if let animated = echoAnimatedGifBitmap(source: source, data: data, maxPixelSize: capped) {
-    return animated
-  }
+  #if os(iOS)
+    if let animated = echoAnimatedGifBitmap(source: source, data: data, maxPixelSize: capped) {
+      return animated
+    }
+  #endif
   let downsample: [CFString: Any] = [
     kCGImageSourceCreateThumbnailFromImageAlways: true,
     kCGImageSourceShouldCacheImmediately: true,
@@ -556,62 +559,54 @@ func echoDownsampledPlatformImage(_ data: Data, maxPixelSize: CGFloat) -> EchoDe
   return echoFullDecodeBitmap(data)
 }
 
-private func echoAnimatedGifBitmap(
-  source: CGImageSource, data: Data, maxPixelSize: CGFloat
-) -> EchoDecodedBitmap? {
-  let frameCount = CGImageSourceGetCount(source)
-  guard frameCount > 1 else { return nil }
-  let type = CGImageSourceGetType(source) as String?
-  let isGif = type == "com.compuserve.gif" || data.starts(with: [0x47, 0x49, 0x46])  // GIF
-  guard isGif else { return nil }
+#if os(iOS)
+  private func echoAnimatedGifBitmap(
+    source: CGImageSource, data: Data, maxPixelSize: CGFloat
+  ) -> EchoDecodedBitmap? {
+    let frameCount = CGImageSourceGetCount(source)
+    guard frameCount > 1 else { return nil }
+    let type = CGImageSourceGetType(source) as String?
+    let isGif = type == "com.compuserve.gif" || data.starts(with: [0x47, 0x49, 0x46])  // GIF
+    guard isGif else { return nil }
 
-  var frames: [CGImage] = []
-  var duration: Double = 0
-  let thumbOpts: [CFString: Any] = [
-    kCGImageSourceCreateThumbnailFromImageAlways: true,
-    kCGImageSourceShouldCacheImmediately: true,
-    kCGImageSourceCreateThumbnailWithTransform: true,
-    kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
-  ]
-  frames.reserveCapacity(frameCount)
-  for index in 0..<frameCount {
-    guard
-      let cgImage = CGImageSourceCreateThumbnailAtIndex(source, index, thumbOpts as CFDictionary)
-    else { continue }
-    frames.append(cgImage)
-    duration += echoGifFrameDurationSeconds(source: source, index: index)
-  }
-  guard frames.count > 1 else { return nil }
-  if duration <= 0 { duration = Double(frames.count) * 0.1 }
-  let cost = frames.reduce(0) { $0 + $1.width * $1.height * 4 }
+    var frames: [CGImage] = []
+    var duration: Double = 0
+    let thumbOpts: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceShouldCacheImmediately: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+    ]
+    frames.reserveCapacity(frameCount)
+    for index in 0..<frameCount {
+      guard
+        let cgImage = CGImageSourceCreateThumbnailAtIndex(source, index, thumbOpts as CFDictionary)
+      else { continue }
+      frames.append(cgImage)
+      duration += echoGifFrameDurationSeconds(source: source, index: index)
+    }
+    guard frames.count > 1 else { return nil }
+    if duration <= 0 { duration = Double(frames.count) * 0.1 }
+    let cost = frames.reduce(0) { $0 + $1.width * $1.height * 4 }
 
-  #if os(iOS)
     let uiFrames = frames.map { UIImage(cgImage: $0) }
     guard let animated = UIImage.animatedImage(with: uiFrames, duration: duration) else {
       return nil
     }
     return EchoDecodedBitmap(uiImage: animated, cost: cost, isAnimated: true)
-  #elseif os(macOS)
-    // NSImage does not play multi-frame GIFs in SwiftUI Image; keep first frame here.
-    // Animation is handled by EchoAnimatedPlatformImage when isAnimated is true with
-    // the raw data path — for macOS we still prefer the first frame in Image cache.
-    let size = NSSize(width: frames[0].width, height: frames[0].height)
-    return EchoDecodedBitmap(
-      nsImage: NSImage(cgImage: frames[0], size: size), cost: cost, isAnimated: false)
-  #else
-    return nil
-  #endif
-}
+  }
 
-private func echoGifFrameDurationSeconds(source: CGImageSource, index: Int) -> Double {
-  guard
-    let props = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
-    let gif = props[kCGImagePropertyGIFDictionary] as? [CFString: Any]
-  else { return 0.1 }
-  let unclamped = gif[kCGImagePropertyGIFUnclampedDelayTime] as? Double
-  let delay = unclamped ?? (gif[kCGImagePropertyGIFDelayTime] as? Double) ?? 0.1
-  return delay < 0.02 ? 0.1 : delay
-}
+  private func echoGifFrameDurationSeconds(source: CGImageSource, index: Int) -> Double {
+    guard
+      let props = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
+      let gif = props[kCGImagePropertyGIFDictionary] as? [CFString: Any]
+    else { return 0.1 }
+    let unclamped = gif[kCGImagePropertyGIFUnclampedDelayTime] as? Double
+    let delay = unclamped ?? (gif[kCGImagePropertyGIFDelayTime] as? Double) ?? 0.1
+    return delay < 0.02 ? 0.1 : delay
+  }
+
+#endif
 
 private func echoFullDecodeBitmap(_ data: Data) -> EchoDecodedBitmap? {
   #if os(iOS)

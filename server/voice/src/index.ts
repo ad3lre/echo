@@ -14,15 +14,11 @@ const pipeline = new VoiceIntelligencePipeline();
 
 app.addContentTypeParser(
   'application/json',
-  { parseAs: 'buffer' },
+  { parseAs: 'string' },
   (req, body, done) => {
-    try {
-      const raw = body.toString('utf8');
-      (req as typeof req & { rawBody: string }).rawBody = raw;
-      done(null, JSON.parse(raw) as unknown);
-    } catch (err) {
-      done(err as Error, undefined);
-    }
+    const raw = typeof body === 'string' ? body : String(body ?? '');
+    (req as typeof req & { rawBody: string }).rawBody = raw;
+    done(null, raw);
   },
 );
 
@@ -63,7 +59,11 @@ app.post(
 
     let envelope: LiveKitWebhookEnvelope;
     try {
-      envelope = JSON.parse(rawBody) as LiveKitWebhookEnvelope;
+      const parsed = JSON.parse(rawBody) as unknown;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return reply.code(400).send({ error: 'invalid_json' });
+      }
+      envelope = parsed as LiveKitWebhookEnvelope;
     } catch {
       return reply.code(400).send({ error: 'invalid_json' });
     }
@@ -71,7 +71,11 @@ app.post(
     const event = String(envelope.event ?? 'unknown');
     voiceSidecarIngestTotal.inc({ source: 'livekit_webhook', event });
 
-    pipeline.ingestLiveKitWebhook(envelope);
+    try {
+      pipeline.ingestLiveKitWebhook(envelope);
+    } catch (err) {
+      req.log.error({ err, event }, 'voice_sidecar_ingest_failed');
+    }
     return reply.code(204).send();
   },
 );

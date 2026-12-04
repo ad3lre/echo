@@ -17,6 +17,15 @@ export const useInstancePolicyStore = defineStore('instancePolicy', {
     voiceRegions(state) {
       return state.policy?.regions.voice ?? { default: 'auto', available: [] };
     },
+    dmVoiceE2eeEnabled(state): boolean {
+      return state.policy?.features?.dmVoiceE2eeEnabled === true;
+    },
+    guildVoiceE2eeEnabled(state): boolean {
+      return state.policy?.features?.guildVoiceE2eeEnabled === true;
+    },
+    e2eeDevicesEnabled(state): boolean {
+      return state.policy?.features?.e2eeDevicesEnabled === true;
+    },
   },
   actions: {
     async load(): Promise<void> {

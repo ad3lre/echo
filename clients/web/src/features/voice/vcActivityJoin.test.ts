@@ -1,13 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref } from 'vue';
+
+vi.mock('@/features/voice/vcActivityFeatureToggle', () => ({
+  ENABLE_EXPERIMENTAL_VC_ACTIVITIES: true,
+  isVcActivitiesFeatureEnabled: true,
+}));
+
 import {
   primaryVcActivityPresenceKind,
   vcActivityJoinLabel,
   vcActivityPresenceKindToPhase,
   waitForLiveKitConnected,
 } from '@/features/voice/vcActivityJoin';
+import { isVcActivitiesFeatureEnabled } from '@/features/voice/vcActivityFeatureToggle';
 
 describe('vcActivityJoin', () => {
+  beforeEach(() => {
+    expect(isVcActivitiesFeatureEnabled).toBe(true);
+  });
+
   it('prefers in-progress games over youtube', () => {
     expect(
       primaryVcActivityPresenceKind(['youtube', 'hangman', 'activities']),

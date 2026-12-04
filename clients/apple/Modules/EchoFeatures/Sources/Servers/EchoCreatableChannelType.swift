@@ -59,3 +59,12 @@ enum EchoExperimentalChannels {
     #endif
   }
 }
+
+/// User-facing experimental surfaces (tickets, self-roles, …). Off until Advanced → Experimental.
+enum EchoExperimentalFeatures {
+  static let storageKey = "echo.settings.advanced.experimental"
+
+  static var isEnabled: Bool {
+    UserDefaults.standard.bool(forKey: storageKey)
+  }
+}

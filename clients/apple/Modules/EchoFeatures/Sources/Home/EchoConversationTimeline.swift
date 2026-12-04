@@ -36,143 +36,68 @@ struct EchoConversationTimeline: View {
   var historyIntroBusy = false
   var onHistoryIntroAction: ((EchoDmHistoryIntro.FriendAction) -> Void)? = nil
   /// Follow the latest message only while the user is already pinned near bottom.
-  @State private var followLatest = true
+  @State var followLatest = true
   /// Web `pendingNewWhileAway` — new tails while scrolled up (Jump FAB badge).
-  @State private var pendingNewWhileAway = 0
+  @State var pendingNewWhileAway = 0
   /// Snapshot for pending-new delta (count + last id).
   @State private var lastKnownTail: (count: Int, lastID: String?) = (0, nil)
   /// Web-parity: leave the top trigger zone before another older-page load.
-  @State private var loadOlderArmed = true
-  /// Viewport height for short-thread bottom / empty-state centering (minHeight only).
-  @State private var viewportHeight: CGFloat = 0
+  @State var loadOlderArmed = true
+  /// Content top within viewport slack — used to skip load-older pin after scroll-away.
+  @State var nearTop = true
+  @State private var hasPositionedInitially = false
 
   var body: some View {
     ScrollViewReader { proxy in
-      // Vertical-only: wide markdown/LaTeX must not unlock a horizontal axis.
-      ScrollView(.vertical, showsIndicators: false) {
-        LazyVStack(alignment: .leading, spacing: 0) {
-          if model.isLoading && model.messages.isEmpty {
-            ProgressView()
-              .tint(EchoTheme.Color.ink(0.78))
-              .foregroundStyle(EchoTheme.Color.ink(0.55))
-              .accessibilityLabel(EchoCopy.string("Loading messages"))
-              .frame(maxWidth: .infinity)
-          } else if let errorMessage = model.errorMessage, model.messages.isEmpty {
-            EchoConversationErrorView(message: errorMessage) {
-              await model.loadInitial()
-            }
-            .frame(maxWidth: .infinity)
-          } else if model.messages.isEmpty {
-            // Intro / empty chrome is an overlay so it stays vertically centered;
-            // keep a 1pt stub so the scroll view still measures a content size.
-            Color.clear.frame(height: 1).id("dm-history-intro")
-          } else {
-            olderHistoryChrome
+      GeometryReader { viewport in
+        ZStack(alignment: .bottom) {
+          ScrollView(.vertical, showsIndicators: false) {
+            timelineContent(proxy: proxy)
+              .frame(minHeight: viewport.size.height, alignment: .bottom)
+              .background {
+                GeometryReader { content in
+                  let frame = content.frame(in: .named("echo-timeline-viewport"))
+                  Color.clear
+                    .preference(
+                      key: EchoTimelineAtLatestKey.self,
+                      value: frame.maxY <= viewport.size.height + 32)
+                    .preference(
+                      key: EchoTimelineNearTopKey.self,
+                      value: frame.minY >= -32)
+                }
+              }
+          }
+          .coordinateSpace(name: "echo-timeline-viewport")
+          .onPreferenceChange(EchoTimelineAtLatestKey.self) { atLatest in
+            guard hasPositionedInitially, !model.isLoading else { return }
+            followLatest = atLatest
+            if atLatest { pendingNewWhileAway = 0 }
+          }
+          .onPreferenceChange(EchoTimelineNearTopKey.self) { nearTop = $0 }
+          .scrollDismissesKeyboard(.interactively)
 
-            ForEach(Array(model.messages.enumerated()), id: \.element.id) { index, message in
-              if showsDaySeparator(at: index), let day = message.timestamp {
-                EchoDaySeparator(date: day, isFirst: index == 0)
+          if EchoTimelineJumpUi.shouldShow(
+            followLatest: followLatest,
+            pendingNewWhileAway: pendingNewWhileAway,
+            messageCount: model.messages.count)
+          {
+            EchoTimelineJumpFab(pendingNewWhileAway: pendingNewWhileAway) {
+              followLatest = true
+              pendingNewWhileAway = 0
+              if let lastID = model.messages.last?.id {
+                pinToLatest(lastID, proxy: proxy)
               }
-              EchoMessageRow(
-                message: message,
-                conversation: conversation,
-                baseURL: baseURL,
-                accessToken: accessToken,
-                showsHeader: showsHeader(at: index),
-                currentUserID: userID,
-                resolveVoterName: { voterName($0) },
-                onPollVote: { optionID in
-                  Task { await model.vote(messageID: message.id, optionID: optionID) }
-                },
-                onDismissFailed: message.delivery == .failed
-                  ? { model.dismissFailedSend(id: message.id) } : nil,
-                onAuthorProfileTap: canOpenAuthorProfile(message)
-                  ? { onAuthorProfile?(message) } : nil,
-                isPinned: model.isPinned(message.id),
-                onTogglePin: message.delivery == .sent
-                  ? { Task { await model.togglePin(messageID: message.id) } } : nil,
-                onReply: message.delivery == .sent && !message.isSystemMessage
-                  ? { onReply?(message) } : nil,
-                onJumpToReply: message.replyTo.map { reply in
-                  { onJumpToReply?(reply.messageID) }
-                },
-                onEdit: message.delivery == .sent && message.isCurrentUser
-                  && !message.isSystemMessage
-                  ? { onEdit?(message) } : nil,
-                onDelete: message.delivery == .sent && message.isCurrentUser
-                  && !message.isSystemMessage
-                  ? { onDelete?(message) } : nil,
-                onReport: message.delivery == .sent && !message.isCurrentUser
-                  && !message.isSystemMessage
-                  ? { onReport?(message) } : nil,
-                moderation: moderationFor?(message),
-                onReact: message.delivery == .sent && !message.isSystemMessage
-                  ? { onReact?(message) } : nil,
-                onForward: message.delivery == .sent && !message.isSystemMessage
-                  ? { onForward?(message) } : nil,
-                onJumpToForwarded: message.forwardedFrom.flatMap { fwd in
-                  fwd.channelID == conversation.channelID && !fwd.messageID.isEmpty
-                    ? { onJumpToReply?(fwd.messageID) } : nil
-                },
-                onToggleReaction: message.delivery == .sent
-                  ? { emoji in onToggleReaction?(message, emoji) } : nil,
-                highlightsMention: highlightsMention(message),
-                resolvedAuthor: resolveAuthor?(message.authorID)
-              )
-              // Keep each row column-width so tall chats cannot grow a
-              // horizontal content size that left-shifts the thread.
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .id(message.id)
-              .onAppear {
-                if message.id == model.messages.last?.id {
-                  // Scrolled back to (or still on) the latest row — resume live follow.
-                  followLatest = true
-                  pendingNewWhileAway = 0
-                }
-                guard index == 0, model.hasMoreBefore, loadOlderArmed else { return }
-                loadOlderArmed = false
-                Task { @MainActor in
-                  // Anchor to the previous oldest row so prepending history does not
-                  // jump the viewport (replaces bottom-pinned scrollPosition).
-                  let anchorID = message.id
-                  let added = await model.loadOlder()
-                  if added {
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                      proxy.scrollTo(anchorID, anchor: .top)
-                    }
-                  }
-                  // Model also guards with `isLoadingOlder`; re-arm after this page.
-                  loadOlderArmed = true
-                }
-              }
-              // Do not clear followLatest in onDisappear — keyboard / inset resize
-              // recycles the last LazyVStack cell and was falsely "scrolling away".
             }
+            .padding(.bottom, 12)
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
           }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, model.messages.isEmpty ? 0 : 18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // Empty: center “No messages yet”. Short threads: pin to bottom so they
-        // don’t leave a blank band above the composer. Tall threads grow past
-        // this minHeight and scroll freely (no sticky scrollPosition fight).
-        .frame(
-          minHeight: viewportHeight > 0 ? viewportHeight : nil,
-          alignment: model.messages.isEmpty ? .center : .bottom
-        )
+        .frame(maxHeight: .infinity)
+        .onChange(of: viewport.size.height) { _, _ in
+          guard followLatest, let lastID = model.messages.last?.id else { return }
+          pinToLatest(lastID, proxy: proxy)
+        }
       }
-      // `.bottom` is (0.5, 1) — when content is briefly wider than the
-      // viewport (lazy LaTeX / markdown measure), that x=0.5 centers the
-      // column and the whole DM list opens left-shifted. Pin leading+bottom.
-      .defaultScrollAnchor(.bottomLeading)
-      // Do not bind `.scrollPosition(id:anchor: .bottom…)` to the latest
-      // message: while the last row is still at the bottom of the viewport,
-      // small upward scrolls never change the id and SwiftUI spring-snaps
-      // back down. Follow mode uses explicit `scrollTo` only.
-      .scrollDismissesKeyboard(.interactively)
-      .frame(maxHeight: .infinity)
       .overlay {
         if !model.isLoading, model.errorMessage == nil, model.messages.isEmpty {
           if let historyIntro,
@@ -212,39 +137,9 @@ struct EchoConversationTimeline: View {
           }
         }
       }
-      .overlay(alignment: .bottom) {
-        if EchoTimelineJumpUi.shouldShow(
-          followLatest: followLatest,
-          pendingNewWhileAway: pendingNewWhileAway,
-          messageCount: model.messages.count)
-        {
-          EchoTimelineJumpFab(pendingNewWhileAway: pendingNewWhileAway) {
-            followLatest = true
-            pendingNewWhileAway = 0
-            if let lastID = model.messages.last?.id {
-              pinToLatest(lastID, proxy: proxy)
-            }
-          }
-          .padding(.bottom, 12)
-          .transition(.opacity.combined(with: .move(edge: .bottom)))
-        }
-      }
-      .background {
-        GeometryReader { geo in
-          Color.clear.preference(
-            key: EchoTimelineViewportHeightKey.self,
-            value: geo.size.height
-          )
-        }
-      }
-      .onPreferenceChange(EchoTimelineViewportHeightKey.self) { newHeight in
-        let previous = viewportHeight
-        viewportHeight = newHeight
-        // Keyboard / composer panel shrinks or grows the viewport — stay glued.
-        guard followLatest, abs(previous - newHeight) > 1,
-          let lastID = model.messages.last?.id
-        else { return }
-        pinToLatest(lastID, proxy: proxy)
+      .onChange(of: conversation.channelID) { _, _ in
+        hasPositionedInitially = false
+        followLatest = true
       }
       .onChange(of: model.messages.last?.id, initial: true) { _, lastID in
         noteTailGrowth()
@@ -264,13 +159,20 @@ struct EchoConversationTimeline: View {
       }
       .onChange(of: scrollTargetMessageID, initial: true) { _, messageID in
         guard let messageID else { return }
+        // Leave follow-latest before any pinToLatest rAF so a notification jump
+        // is not immediately overwritten by “stick to bottom”.
         followLatest = false
-        Task {
+        pendingNewWhileAway = 0
+        Task { @MainActor in
           await model.reveal(messageID: messageID)
+          guard !followLatest else { return }
+          await Task.yield()
+          // Second yield after layout incorporates the around-window rows.
           await Task.yield()
           withTransaction(Transaction(animation: .easeInOut(duration: 0.24))) {
             proxy.scrollTo(messageID, anchor: .center)
           }
+          hasPositionedInitially = true
         }
       }
       #if os(iOS)
@@ -283,18 +185,7 @@ struct EchoConversationTimeline: View {
         }
       #endif
       .simultaneousGesture(
-        DragGesture(minimumDistance: 10)
-          .onChanged { value in
-            // Finger moves down → older messages enter from the top → leave follow.
-            if value.translation.height > 6 {
-              followLatest = false
-            }
-          }
-      )
-      .simultaneousGesture(
         TapGesture().onEnded {
-          // Blank-area taps: drop the keyboard. Interactive controls also
-          // call `echoConsumeComposerKeyboardTap` so their first tap is a no-op.
           EchoComposerKeyboardDismiss.resignFirstResponder()
         }
       )
@@ -302,20 +193,13 @@ struct EchoConversationTimeline: View {
   }
 
   private func pinToLatest(_ lastID: String, proxy: ScrollViewProxy) {
-    // Keep all proxy use on the main-actor task — ScrollViewProxy is not Sendable.
     Task { @MainActor in
+      await Task.yield()
+      guard followLatest, model.messages.last?.id == lastID else { return }
       var transaction = Transaction()
       transaction.disablesAnimations = true
-      withTransaction(transaction) {
-        proxy.scrollTo(lastID, anchor: .bottomLeading)
-      }
-      // Keyboard / panel animations settle a beat later — re-anchor once more.
-      await Task.yield()
-      try? await Task.sleep(for: .milliseconds(80))
-      guard followLatest, model.messages.last?.id == lastID else { return }
-      withTransaction(transaction) {
-        proxy.scrollTo(lastID, anchor: .bottomLeading)
-      }
+      withTransaction(transaction) { proxy.scrollTo(lastID, anchor: .bottomLeading) }
+      hasPositionedInitially = true
     }
   }
 
@@ -343,7 +227,7 @@ struct EchoConversationTimeline: View {
   /// Fixed-height slot while older history exists so the spinner appearing /
   /// disappearing does not itself shift message rows.
   @ViewBuilder
-  private var olderHistoryChrome: some View {
+  var olderHistoryChrome: some View {
     if model.hasMoreBefore || (model.errorMessage != nil && !model.messages.isEmpty) {
       ZStack {
         if model.isLoadingOlder {
@@ -362,14 +246,14 @@ struct EchoConversationTimeline: View {
     }
   }
 
-  private func showsDaySeparator(at index: Int) -> Bool {
+  func showsDaySeparator(at index: Int) -> Bool {
     guard model.messages.indices.contains(index) else { return false }
     let current = model.messages[index].timestamp
     let previous = index > 0 ? model.messages[index - 1].timestamp : nil
     return EchoDaySeparatorLabel.shouldShow(at: index, previous: previous, current: current)
   }
 
-  private func showsHeader(at index: Int) -> Bool {
+  func showsHeader(at index: Int) -> Bool {
     guard index > 0 else { return true }
     let current = model.messages[index]
     let previous = model.messages[index - 1]
@@ -381,13 +265,13 @@ struct EchoConversationTimeline: View {
     return currentDate.timeIntervalSince(previousDate) > 5 * 60
   }
 
-  private func canOpenAuthorProfile(_ message: EchoMessage) -> Bool {
+  func canOpenAuthorProfile(_ message: EchoMessage) -> Bool {
     guard onAuthorProfile != nil else { return false }
     return !message.isCurrentUser && !EchoUserIdentity.matches(message.authorID, userID)
       && !message.isSystemMessage
   }
 
-  private func highlightsMention(_ message: EchoMessage) -> Bool {
+  func highlightsMention(_ message: EchoMessage) -> Bool {
     let replyTargetAuthorID = message.replyTo.flatMap { reply in
       model.messages.first(where: { $0.id == reply.messageID })?.authorID ?? reply.authorID
     }
@@ -399,16 +283,8 @@ struct EchoConversationTimeline: View {
       mentionHighlights: mentionHighlightsEnabled)
   }
 
-  private func voterName(_ userID: String) -> String {
+  func voterName(_ userID: String) -> String {
     EchoMessageTimelineModel.voterDisplayName(
       userID: userID, conversation: conversation, messages: model.messages)
   }
 }
-
-private struct EchoTimelineViewportHeightKey: PreferenceKey {
-  static let defaultValue: CGFloat = 0
-  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-    value = nextValue()
-  }
-}
-

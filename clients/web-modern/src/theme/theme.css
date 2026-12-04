@@ -1,0 +1,405 @@
+/* Neutral theme tokens — semantic names, swappable values.
+   :root defaults to dark (no FOUC). Light is an explicit override. */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Canvas — soft charcoal, not pure black */
+  --bg: #101218;
+  --bg-rail: #0c0e14;
+  --bg-panel: #151821;
+  --bg-stage: #12151c;
+  --bg-members: rgb(18 20 28 / 0.86);
+
+  /* Surfaces */
+  --surface: rgb(255 255 255 / 0.05);
+  --surface-strong: #1c1f2a;
+  --surface-glass: rgb(28 31 42 / 0.94);
+  --surface-header: rgb(18 20 28 / 0.72);
+  /* Borderless liquid-glass popouts (emoji / gif) */
+  --popout-glass-bg: rgb(12 14 22 / 0.55);
+  --popout-glass-bg-fallback: rgb(16 18 26 / 0.92);
+  --popout-glass-blur: blur(22px) saturate(1.15);
+
+  /* Ink */
+  --ink: #f2f3f7;
+  --ink-secondary: #b4b6bf;
+  --ink-muted: #8b8e9a;
+  --ink-faint: #a3a6b3;
+  --ink-placeholder: #6f7380;
+  --ink-invert: #0c0e14;
+
+  /* Controls / rows */
+  --chip: #222632;
+  --chip-hover: #2a2f3d;
+  --row: #1e2230;
+  --row-hover: #262b3a;
+  --search: #1c2030;
+
+  /* Lines */
+  --border: rgb(255 255 255 / 0.08);
+  --border-soft: rgb(255 255 255 / 0.06);
+  --border-strong: rgb(255 255 255 / 0.12);
+
+  /* Accent (retheme freely) */
+  --accent: #6c78ff;
+  --accent-hover: #818cff;
+  --accent-soft: rgb(108 120 255 / 0.18);
+  --accent-soft-hover: rgb(108 120 255 / 0.26);
+  --accent-ink: #c5caff;
+  --ink-on-accent: #ffffff;
+
+  /* Status / feedback */
+  --online: #34d399;
+  --online-ink: #6ee7b7;
+  --away: #fbbf24;
+  --dnd: #f87171;
+  --danger: #f87171;
+  --danger-hover: #fb7185;
+  --danger-ink: #fecaca;
+  --danger-soft: rgb(248 113 113 / 0.18);
+  --warning-ink: #fde68a;
+  --warning-soft-ink: #fcd34d;
+  --warning-accent: #fbbf24;
+
+  /* Atmosphere */
+  --haze-a: rgb(80 100 160 / 0.12);
+  --haze-b: rgb(40 50 90 / 0.18);
+  --wash-tile: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.04) 0%,
+    rgb(255 255 255 / 0) 40%,
+    rgb(16 18 26 / 0.35) 78%,
+    rgb(16 18 26 / 0.82) 100%
+  );
+
+  --status-ring: var(--bg-panel);
+  --scroll-thumb: rgb(255 255 255 / 0.18);
+  --scroll-thumb-hover: rgb(255 255 255 / 0.3);
+  --scroll-track: transparent;
+  --scroll-border: rgb(255 255 255 / 0.06);
+  --rail-pill-fg: var(--ink);
+
+  /* Markdown */
+  --spoiler-hidden-bg: rgb(0 0 0 / 0.72);
+  --spoiler-hidden-bg-hover: rgb(20 22 34 / 0.88);
+  --md-code-bg: rgb(255 255 255 / 0.08);
+  --md-pre-bg: rgb(0 0 0 / 0.28);
+  --md-mark-bg: rgb(251 191 36 / 0.28);
+  --md-quote-border: rgb(255 255 255 / 0.18);
+  --reply-thread-line: rgb(128 132 139 / 0.5);
+
+  /* Mentions — user highlight, channel bubble, special (@everyone) */
+  --mention-user-fg: #7c9deb;
+  --mention-user-bg: rgb(88 101 242 / 0.15);
+  --mention-user-bg-hover: rgb(88 101 242 / 0.3);
+  --mention-user-fg-hover: #a3b8ff;
+  --mention-special-fg: #e8c361;
+  --mention-special-bg: rgb(232 195 97 / 0.12);
+  --mention-special-bg-hover: rgb(232 195 97 / 0.25);
+  --mention-special-fg-hover: #f5d880;
+  --mention-channel-fg: #5dad7a;
+  --mention-channel-bg: rgb(93 173 122 / 0.15);
+  --mention-channel-bg-hover: rgb(93 173 122 / 0.25);
+  --mention-channel-fg-hover: #7fd99e;
+  --message-mentioned-bg: rgb(232 195 97 / 0.045);
+  --message-mentioned-border: rgb(232 195 97 / 0.28);
+  --message-mentioned-bg-hover: rgb(232 195 97 / 0.075);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f3f5f8;
+  --bg-rail: #eef1f5;
+  --bg-panel: #fafafa;
+  --bg-stage: #f6f7f9;
+  --bg-members: rgb(250 250 250 / 0.72);
+
+  --surface: rgb(255 255 255 / 0.78);
+  --surface-strong: #ffffff;
+  --surface-glass: rgb(255 255 255 / 0.94);
+  --surface-header: rgb(255 255 255 / 0.55);
+  /* Borderless liquid-glass popouts (emoji / gif) */
+  --popout-glass-bg: rgb(255 255 255 / 0.62);
+  --popout-glass-bg-fallback: rgb(255 255 255 / 0.94);
+  --popout-glass-blur: blur(20px) saturate(1.08);
+
+  --ink: #1c1c1e;
+  --ink-secondary: #6f6f73;
+  --ink-muted: #8a8a8e;
+  --ink-faint: #6f6f73;
+  --ink-placeholder: #9a9a9e;
+  --ink-invert: #ffffff;
+
+  --chip: #f0f0f2;
+  --chip-hover: #e8e8ea;
+  --row: #e6e6e6;
+  --row-hover: #ececee;
+  --search: #f0f0f2;
+
+  --border: rgb(0 0 0 / 0.06);
+  --border-soft: rgb(0 0 0 / 0.05);
+  --border-strong: rgb(0 0 0 / 0.08);
+
+  --accent: #5865f2;
+  --accent-hover: #4752c4;
+  --accent-soft: #e8ebff;
+  --accent-soft-hover: #dde2ff;
+  --accent-ink: #3b47c9;
+  --ink-on-accent: #ffffff;
+
+  --online: #10b981;
+  --online-ink: #059669;
+  --away: #fbbf24;
+  --dnd: #ef4444;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --danger-ink: #b91c1c;
+  --danger-soft: rgb(254 226 226 / 0.85);
+  --warning-ink: #92400e;
+  --warning-soft-ink: #b45309;
+  --warning-accent: #d97706;
+
+  --haze-a: rgb(255 255 255 / 0.72);
+  --haze-b: rgb(236 242 255 / 0.55);
+  --wash-tile: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.04) 0%,
+    rgb(255 255 255 / 0) 36%,
+    rgb(248 248 250 / 0.55) 78%,
+    rgb(255 255 255 / 0.92) 100%
+  );
+
+  --status-ring: var(--bg-panel);
+  --scroll-thumb: rgb(28 28 30 / 0.22);
+  --scroll-thumb-hover: rgb(28 28 30 / 0.38);
+  --scroll-track: transparent;
+  --scroll-border: rgb(0 0 0 / 0.05);
+  --rail-pill-fg: var(--ink);
+
+  /* Markdown */
+  --spoiler-hidden-bg: rgb(15 10 25 / 0.14);
+  --spoiler-hidden-bg-hover: rgb(15 10 25 / 0.22);
+  --md-code-bg: rgb(15 10 25 / 0.08);
+  --md-pre-bg: rgb(15 10 25 / 0.05);
+  --md-mark-bg: rgb(251 191 36 / 0.32);
+  --md-quote-border: rgb(0 0 0 / 0.14);
+  --reply-thread-line: rgb(100 100 110 / 0.45);
+
+  /* Mentions — user highlight, channel bubble, special (@everyone) */
+  --mention-user-fg: #4f46e5;
+  --mention-user-bg: rgb(79 70 229 / 0.12);
+  --mention-user-bg-hover: rgb(79 70 229 / 0.22);
+  --mention-user-fg-hover: #4338ca;
+  --mention-special-fg: #b45309;
+  --mention-special-bg: rgb(245 158 11 / 0.15);
+  --mention-special-bg-hover: rgb(245 158 11 / 0.28);
+  --mention-special-fg-hover: #92400e;
+  --mention-channel-fg: #15803d;
+  --mention-channel-bg: rgb(34 197 94 / 0.14);
+  --mention-channel-bg-hover: rgb(34 197 94 / 0.26);
+  --mention-channel-fg-hover: #166534;
+  --message-mentioned-bg: rgb(245 158 11 / 0.05);
+  --message-mentioned-border: rgb(217 119 6 / 0.22);
+  --message-mentioned-bg-hover: rgb(245 158 11 / 0.08);
+}
+
+/* Sunny — bright golden light variant.
+   Keeps data-theme="light" so light-only rules (no shadows, etc.) still apply. */
+
+[data-theme='light'][data-echo-light-variant='sunny'] {
+  color-scheme: light;
+
+  --bg: #ffe9b0;
+  --bg-rail: #ffd98a;
+  --bg-panel: #fff3c4;
+  --bg-stage: #ffe6a0;
+  --bg-members: rgb(255 243 196 / 0.82);
+
+  --surface: rgb(255 250 220 / 0.94);
+  --surface-strong: #fff8d6;
+  --surface-glass: rgb(255 250 220 / 0.94);
+  --surface-header: rgb(255 248 210 / 0.58);
+  --popout-glass-bg: rgb(255 244 190 / 0.78);
+  --popout-glass-bg-fallback: rgb(255 248 210 / 0.96);
+  --popout-glass-blur: blur(22px) saturate(1.18);
+
+  --ink: rgb(62 32 4 / 0.94);
+  --ink-secondary: rgb(110 64 18 / 0.8);
+  --ink-muted: rgb(120 72 20 / 0.64);
+  --ink-faint: rgb(110 64 18 / 0.74);
+  --ink-placeholder: rgb(130 80 24 / 0.5);
+  --ink-invert: #fff8d6;
+
+  --chip: rgb(217 119 6 / 0.12);
+  --chip-hover: rgb(217 119 6 / 0.18);
+  --row: rgb(245 158 11 / 0.18);
+  --row-hover: rgb(245 158 11 / 0.26);
+  --search: rgb(255 220 120 / 0.72);
+
+  --border: rgb(180 100 20 / 0.2);
+  --border-soft: rgb(180 100 20 / 0.14);
+  --border-strong: rgb(180 100 20 / 0.28);
+
+  /* Full sun — amber primary */
+  --accent: #ea8c00;
+  --accent-hover: #c97400;
+  --accent-soft: rgb(255 186 40 / 0.32);
+  --accent-soft-hover: rgb(255 186 40 / 0.44);
+  --accent-ink: #8a4b00;
+  --ink-on-accent: #fff8d6;
+
+  --online: #15803d;
+  --online-ink: #166534;
+  --away: #ea8c00;
+  --dnd: #dc2626;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-ink: #991b1b;
+  --danger-soft: rgb(254 226 226 / 0.85);
+  --warning-ink: #92400e;
+  --warning-soft-ink: #b45309;
+  --warning-accent: #ea8c00;
+
+  --haze-a: rgb(255 236 150 / 0.95);
+  --haze-b: rgb(255 170 40 / 0.32);
+  --wash-tile: linear-gradient(
+    180deg,
+    rgb(255 255 220 / 0.55) 0%,
+    rgb(255 220 120 / 0) 34%,
+    rgb(255 200 80 / 0.28) 72%,
+    rgb(255 232 140 / 0.9) 100%
+  );
+
+  --status-ring: var(--bg-panel);
+  --scroll-thumb: rgb(200 120 30 / 0.42);
+  --scroll-thumb-hover: rgb(180 100 20 / 0.58);
+  --scroll-track: transparent;
+  --scroll-border: rgb(180 100 20 / 0.12);
+  --rail-pill-fg: var(--ink);
+
+  --spoiler-hidden-bg: rgb(62 32 4 / 0.16);
+  --spoiler-hidden-bg-hover: rgb(62 32 4 / 0.24);
+  --md-code-bg: rgb(217 119 6 / 0.12);
+  --md-pre-bg: rgb(217 119 6 / 0.08);
+  --md-mark-bg: rgb(255 200 60 / 0.45);
+  --md-quote-border: rgb(180 100 20 / 0.28);
+  --reply-thread-line: rgb(180 100 20 / 0.45);
+
+  --mention-user-fg: #b45309;
+  --mention-user-bg: rgb(234 140 0 / 0.16);
+  --mention-user-bg-hover: rgb(234 140 0 / 0.28);
+  --mention-user-fg-hover: #92400e;
+  --mention-special-fg: #b45309;
+  --mention-special-bg: rgb(255 186 40 / 0.22);
+  --mention-special-bg-hover: rgb(255 186 40 / 0.34);
+  --mention-special-fg-hover: #92400e;
+  --mention-channel-fg: #15803d;
+  --mention-channel-bg: rgb(34 197 94 / 0.16);
+  --mention-channel-bg-hover: rgb(34 197 94 / 0.28);
+  --mention-channel-fg-hover: #166534;
+  --message-mentioned-bg: rgb(255 186 40 / 0.12);
+  --message-mentioned-border: rgb(234 140 0 / 0.36);
+  --message-mentioned-bg-hover: rgb(255 186 40 / 0.18);
+}
+
+/* Amoled — true-black dark variant (Echo `_dark-amoled.scss`).
+   Keeps data-theme="dark" so dark-only rules still apply. */
+
+[data-theme='dark'][data-echo-dark-variant='amoled'] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --bg-rail: #000000;
+  --bg-panel: #000000;
+  --bg-stage: #000000;
+  --bg-members: rgb(0 0 0 / 0.92);
+
+  --surface: rgb(255 255 255 / 0.035);
+  --surface-strong: #0d0d0d;
+  --surface-glass: rgb(0 0 0 / 0.94);
+  --surface-header: rgb(0 0 0 / 0.72);
+  --popout-glass-bg: rgb(2 2 4 / 0.55);
+  --popout-glass-bg-fallback: rgb(0 0 0 / 0.94);
+  --popout-glass-blur: blur(24px) saturate(1.08);
+
+  --ink: #f5f5f7;
+  --ink-secondary: #b0b0b6;
+  --ink-muted: #888890;
+  --ink-faint: #9a9aa2;
+  --ink-placeholder: #6a6a72;
+  --ink-invert: #000000;
+
+  --chip: #121212;
+  --chip-hover: #1a1a1a;
+  --row: #121212;
+  --row-hover: #1a1a1a;
+  --search: #0d0d0d;
+
+  --border: rgb(255 255 255 / 0.075);
+  --border-soft: rgb(255 255 255 / 0.05);
+  --border-strong: rgb(255 255 255 / 0.12);
+
+  --accent: #6c78ff;
+  --accent-hover: #818cff;
+  --accent-soft: rgb(108 120 255 / 0.2);
+  --accent-soft-hover: rgb(108 120 255 / 0.3);
+  --accent-ink: #c5caff;
+  --ink-on-accent: #ffffff;
+
+  --online: #34d399;
+  --online-ink: #6ee7b7;
+  --away: #fbbf24;
+  --dnd: #f87171;
+  --danger: #f87171;
+  --danger-hover: #fb7185;
+  --danger-ink: #fecaca;
+  --danger-soft: rgb(248 113 113 / 0.18);
+  --warning-ink: #fde68a;
+  --warning-soft-ink: #fcd34d;
+  --warning-accent: #fbbf24;
+
+  /* No purple haze — stay ink-black */
+  --haze-a: rgb(0 0 0 / 0);
+  --haze-b: rgb(0 0 0 / 0);
+  --wash-tile: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.03) 0%,
+    rgb(255 255 255 / 0) 40%,
+    rgb(0 0 0 / 0.45) 78%,
+    rgb(0 0 0 / 0.92) 100%
+  );
+
+  --status-ring: var(--bg-panel);
+  --scroll-thumb: rgb(255 255 255 / 0.16);
+  --scroll-thumb-hover: rgb(255 255 255 / 0.28);
+  --scroll-track: transparent;
+  --scroll-border: rgb(255 255 255 / 0.05);
+  --rail-pill-fg: var(--ink);
+
+  --spoiler-hidden-bg: rgb(0 0 0 / 0.82);
+  --spoiler-hidden-bg-hover: rgb(20 20 22 / 0.9);
+  --md-code-bg: rgb(255 255 255 / 0.07);
+  --md-pre-bg: rgb(0 0 0 / 0.45);
+  --md-mark-bg: rgb(251 191 36 / 0.26);
+  --md-quote-border: rgb(255 255 255 / 0.16);
+  --reply-thread-line: rgb(128 132 139 / 0.45);
+
+  --mention-user-fg: #7c9deb;
+  --mention-user-bg: rgb(88 101 242 / 0.16);
+  --mention-user-bg-hover: rgb(88 101 242 / 0.3);
+  --mention-user-fg-hover: #a3b8ff;
+  --mention-special-fg: #e8c361;
+  --mention-special-bg: rgb(232 195 97 / 0.12);
+  --mention-special-bg-hover: rgb(232 195 97 / 0.25);
+  --mention-special-fg-hover: #f5d880;
+  --mention-channel-fg: #5dad7a;
+  --mention-channel-bg: rgb(93 173 122 / 0.15);
+  --mention-channel-bg-hover: rgb(93 173 122 / 0.25);
+  --mention-channel-fg-hover: #7fd99e;
+  --message-mentioned-bg: rgb(232 195 97 / 0.05);
+  --message-mentioned-border: rgb(232 195 97 / 0.3);
+  --message-mentioned-bg-hover: rgb(232 195 97 / 0.08);
+}

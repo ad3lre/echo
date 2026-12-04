@@ -182,7 +182,8 @@ struct EchoConversationView: View {
         edge: .leading,
         systemImage: "arrow.left",
         tint: EchoTheme.Color.indigoSoft,
-        enabled: true,
+        // Voice side chat closes via its header control — don't swipe-dismiss the VC.
+        enabled: !compactSideChat,
         // Edge-only so horizontal pans on media / polls inside the thread
         // cannot dismiss the conversation.
         leadingEdgeStartWidth: 36
@@ -595,6 +596,8 @@ struct EchoConversationView: View {
       jump.channelID == conversation.channelID
     else { return }
     shellChrome.pendingMessageJump = nil
+    // Clear first so a repeat jump to the same id still fires scrollTarget onChange.
+    searchTargetMessageID = nil
     searchTargetMessageID = jump.messageID
   }
 

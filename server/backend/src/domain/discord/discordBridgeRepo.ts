@@ -284,13 +284,19 @@ export async function tryInsertBridgeIngested(
   discordChannelId: string,
   discordMessageId: string,
 ): Promise<boolean> {
+  // Opportunistically prune old ingested records (> 7 days) with low probability
+  if (Math.random() < 0.02) {
+    void pool
+      .query(
+        `DELETE FROM echo_discord_bridge_ingested WHERE ingested_at < NOW() - INTERVAL '7 days'`,
+      )
+      .catch(() => undefined);
+  }
   const ins = await pool.query(
     `
     INSERT INTO echo_discord_bridge_ingested (discord_channel_id, discord_message_id)
     VALUES ($1, $2)
-    ON CONFLICT (discord_channel_id, discord_message_id) DO UPDATE
-      SET ingested_at = NOW()
-      WHERE echo_discord_bridge_ingested.ingested_at < NOW() - INTERVAL '5 minutes'
+    ON CONFLICT (discord_channel_id, discord_message_id) DO NOTHING
     RETURNING discord_message_id
     `,
     [discordChannelId, discordMessageId],
@@ -376,8 +382,17 @@ export function normalizeDiscordWebhookUrl(raw: string): string | null {
   }
   if (u.protocol !== 'https:') return null;
   const host = u.hostname.toLowerCase();
-  if (host !== 'discord.com' && host !== 'canary.discord.com') return null;
+  if (
+    host !== 'discord.com' &&
+    host !== 'canary.discord.com' &&
+    host !== 'ptb.discord.com' &&
+    host !== 'discordapp.com'
+  ) {
+    return null;
+  }
   if (!/^\/api\/webhooks\/\d+\/[^/]+$/.test(u.pathname)) return null;
+  u.search = '';
+  u.hash = '';
   return u.toString();
 }
 

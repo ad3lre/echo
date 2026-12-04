@@ -34,6 +34,7 @@ public protocol EchoMessageTimelineLoading: Sendable {
     currentUserID: String?,
     before: String?,
     after: String?,
+    around: String?,
     limit: Int
   ) async throws -> EchoMessagePage
 

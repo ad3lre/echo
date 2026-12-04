@@ -1,0 +1,621 @@
+@font-face {
+  font-display: swap;
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url('./assets/fonts/InterVariable.woff2') format('woff2-variations');
+}
+
+/* Italic is rare on first paint — optional so it does not contend with LCP. */
+@font-face {
+  font-display: optional;
+  font-family: 'Inter';
+  font-style: italic;
+  font-weight: 100 900;
+  src: url('./assets/fonts/InterVariable-Italic.woff2')
+    format('woff2-variations');
+}
+
+:root {
+  --rail-width: 68px;
+  --rail-top-height: 60px;
+  --face: 44px;
+  --face-squircle: 30%;
+  --pill-ease: cubic-bezier(0.33, 1, 0.68, 1);
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+}
+
+/* Ultra-minimal scrollbars: no buttons/edges, soft thumb, only while hovering. */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  *:hover,
+  *:focus-within,
+  *:focus {
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  *::-webkit-scrollbar-button,
+  *::-webkit-scrollbar-button:start:decrement,
+  *::-webkit-scrollbar-button:end:increment,
+  *::-webkit-scrollbar-button:vertical:start:decrement,
+  *::-webkit-scrollbar-button:vertical:end:increment,
+  *::-webkit-scrollbar-button:horizontal:start:decrement,
+  *::-webkit-scrollbar-button:horizontal:end:increment {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-track-piece {
+    background: transparent;
+    border: 0;
+    margin: 0;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border: 0;
+    border-radius: 999px;
+    background-clip: padding-box;
+    min-height: 24px;
+  }
+
+  *:hover::-webkit-scrollbar-thumb,
+  *:focus-within::-webkit-scrollbar-thumb {
+    background-color: var(--scroll-thumb);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scroll-thumb-hover, var(--scroll-thumb));
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rail-width) auto 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Echo Appearance → Action rail: top — full-width strip, then panel + stage. */
+.shell.is-rail-top {
+  grid-template-columns: auto 1fr;
+  grid-template-rows: var(--rail-top-height) minmax(0, 1fr);
+}
+
+.shell.is-rail-top > .rail {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.shell.is-rail-top > :not(.rail) {
+  grid-row: 2;
+  min-height: 0;
+}
+
+.rail {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 14px;
+  background: var(--bg-rail);
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.rail.is-top {
+  flex-direction: row;
+  align-items: center;
+  justify-content: stretch;
+  gap: 12px;
+  width: 100%;
+  height: var(--rail-top-height);
+  min-height: var(--rail-top-height);
+  padding: 0 14px 0 12px;
+  overflow-x: hidden;
+  overflow-y: visible;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.rail-top,
+.rail-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.rail-top {
+  gap: 10px;
+}
+
+.rail.is-top .rail-top {
+  flex-direction: row;
+  width: auto;
+  flex-shrink: 0;
+  padding-right: 4px;
+}
+
+.rail.is-top .rail-bottom {
+  flex-direction: row;
+  width: auto;
+  flex-shrink: 0;
+  margin-top: 0;
+  padding-top: 0;
+  padding-left: 8px;
+  margin-left: auto;
+  border-left: 1px solid var(--border-soft);
+  height: 100%;
+  align-items: center;
+}
+
+.logo {
+  position: relative;
+  width: var(--face);
+  height: var(--face);
+  display: grid;
+  place-items: center;
+  /* Transparent triangle mark — no circular crop / no baked background */
+  overflow: visible;
+  border-radius: 0;
+  transition: transform 200ms ease;
+}
+
+.logo:hover,
+.logo:focus-visible {
+  transform: scale(1.06);
+}
+
+.logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 1;
+}
+
+/* DM unread bubble on the Echo / home mark — same language as server pings. */
+.logo-ping {
+  position: absolute;
+  z-index: 3;
+  right: -4px;
+  bottom: -3px;
+  pointer-events: none;
+}
+
+.rail-servers {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.rail-servers::-webkit-scrollbar {
+  display: none;
+}
+
+.rail.is-top .rail-servers {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 0 8px;
+}
+
+.server {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--face);
+}
+
+.rail.is-top .server {
+  width: var(--face);
+  height: 100%;
+  flex-shrink: 0;
+  padding-top: 8px;
+}
+
+.server-face-wrap {
+  position: relative;
+  width: var(--face);
+  height: var(--face);
+  flex-shrink: 0;
+}
+
+.server-face {
+  width: var(--face);
+  height: var(--face);
+  border-radius: 50%;
+  object-fit: cover;
+  opacity: 1;
+  transition: border-radius 200ms ease;
+}
+
+.server-face.is-letter {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--chip) 72%, #7c9deb 28%);
+  color: color-mix(in srgb, var(--text) 88%, #fff 12%);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.server:hover .server-face,
+.server:focus-visible .server-face,
+.server.is-active .server-face {
+  border-radius: var(--face-squircle);
+}
+
+/* —— Echo attention: pings, plain unread, voice / notif tags —— */
+/* Single bottom-right face tag (Discord-style). Never stack multiple. */
+.server-corner-tags {
+  position: absolute;
+  z-index: 3;
+  right: -3px;
+  bottom: -3px;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.server-ping {
+  --server-ping-personal: #f43f5e;
+  --server-ping-role: #a855f7;
+  --server-ping-broadcast: #f59e0b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 2px solid var(--bg-rail, var(--bg));
+  background: var(--server-ping-broadcast);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.server-ping.is-personal {
+  background: var(--server-ping-personal);
+}
+
+.server-ping.is-role {
+  background: var(--server-ping-role);
+}
+
+.server-ping.is-broadcast {
+  background: var(--server-ping-broadcast);
+}
+
+.server-unread-sliver {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.rail.is-top .server-unread-sliver {
+  left: 50%;
+  top: 2px;
+  width: 10px;
+  height: 4px;
+  border-radius: 4px 4px 0 0;
+  transform: translateX(-50%);
+}
+
+.server-voice-tag {
+  --server-vc-active: #22c55e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  border: 2px solid var(--bg-rail, var(--bg));
+  background: var(--server-vc-active);
+  color: #fff;
+}
+
+.server-voice-tag svg {
+  width: 10px;
+  height: 10px;
+}
+
+.server-notif-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 2px solid var(--bg-rail, var(--bg));
+  background: var(--surface-strong, #2a3340);
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.server-notif-tag.is-mentions {
+  background: var(--accent, #5865f2);
+  color: #fff;
+}
+
+.server-notif-tag.is-all {
+  background: color-mix(
+    in srgb,
+    var(--accent, #5865f2) 22%,
+    var(--surface-strong, #2a3340)
+  );
+  color: var(--ink);
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+}
+
+.server-notif-tag.is-muted {
+  background: color-mix(
+    in srgb,
+    var(--ink-muted, #949ba4) 28%,
+    var(--surface-strong, #2a3340)
+  );
+  color: var(--ink-muted, #949ba4);
+}
+
+/* Soft star pin — top-left chip; no light-mode shadows. */
+.server-star-tag {
+  position: absolute;
+  z-index: 3;
+  left: -3px;
+  top: -3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid var(--bg-rail, var(--bg));
+  background: color-mix(in srgb, #f59e0b 88%, #fff);
+  color: #fff;
+  pointer-events: none;
+}
+
+.server-star-tag svg {
+  width: 9px;
+  height: 9px;
+  fill: currentColor;
+}
+
+.server.is-reorderable {
+  cursor: grab;
+}
+
+.server.is-dragging {
+  cursor: grabbing;
+  opacity: 0.5;
+  transform: scale(0.96);
+}
+
+.server.is-drop-target .server-face {
+  border-radius: var(--face-squircle);
+  outline: 2px solid color-mix(in srgb, var(--accent, #7dd3c0) 55%, transparent);
+  outline-offset: 2px;
+}
+
+html[data-theme='light'] .server.is-drop-target .server-face {
+  outline-color: color-mix(in srgb, var(--accent, #5bb8a4) 50%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .server.is-dragging {
+    transform: none;
+  }
+}
+
+/* Echo vertical rail pill: hollow outline on hover, average PFP solid when active. */
+.server-pill {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 50%;
+  width: 5px;
+  height: 28px;
+  border-radius: 0 6px 6px 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  background: transparent;
+  border: 1px solid var(--pill-solid, var(--rail-pill-fg));
+  border-left: none;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.22s var(--pill-ease),
+    transform 0.22s var(--pill-ease);
+}
+
+.server:hover .server-pill,
+.server:focus-visible .server-pill,
+.server.is-active .server-pill {
+  opacity: 1;
+}
+
+.server.is-active .server-pill {
+  border: none;
+  background: var(--pill-solid, var(--rail-pill-fg));
+}
+
+/* Top horizontal rail: pill hangs from the window edge above. */
+.rail.is-top .server-pill {
+  left: 50%;
+  top: 0;
+  width: 20px;
+  height: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-solid, var(--rail-pill-fg));
+  border-left: 1px solid var(--pill-solid, var(--rail-pill-fg));
+  transform: translateX(-50%) scaleX(0.75);
+  transform-origin: center;
+}
+
+.rail.is-top .server:hover .server-pill,
+.rail.is-top .server:focus-visible .server-pill {
+  transform: translateX(-50%) scaleX(1);
+}
+
+.rail.is-top .server.is-active .server-pill {
+  border: none;
+  background: var(--pill-solid, var(--rail-pill-fg));
+  transform: translateX(-50%) scaleX(1);
+}
+
+.rail-bottom {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.profile {
+  position: relative;
+  width: var(--face);
+  height: var(--face);
+  overflow: visible;
+}
+
+.profile-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  opacity: 1;
+  display: block;
+}
+
+.profile-status {
+  /* Cut into the rail pfp corner. */
+  right: -1px;
+  bottom: -1px;
+  border-color: var(--bg-rail) !important;
+}
+
+.profile.is-open .profile-face {
+  opacity: 0.92;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  margin-left: 2px;
+  background: var(--bg-stage);
+}
+
+.shell.is-rail-top .stage {
+  margin-top: 2px;
+}
+
+.stage-haze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 560px at 32% 18%, var(--haze-a), transparent 70%),
+    radial-gradient(700px 480px at 88% 78%, var(--haze-b), transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo,
+  .server-face,
+  .server-pill,
+  .rail-explore-pill,
+  .profile-face {
+    transition: none;
+  }
+}

@@ -89,7 +89,8 @@ extension EchoMessageComposer {
   func markdownPreviewSharePreference(
     mode: EchoComposerMarkdownPreviewMode
   ) -> some View {
-    Color.clear.preference(
+    // Preference transport must not consume the composer’s safe-area inset.
+    Color.clear.frame(height: 0).preference(
       key: EchoComposerMarkdownPreviewShareKey.self,
       value: EchoComposerMarkdownPreviewShare(
         mode: mode, text: state.text, mentions: composerPreviewMentions))

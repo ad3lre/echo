@@ -1,6 +1,8 @@
 import { randomBytes } from 'crypto';
 import type { FastifyBaseLogger } from 'fastify';
-import type { Handshake } from 'socket.io/dist/socket-types';
+import type { Socket } from 'socket.io';
+
+type Handshake = Socket['handshake'];
 import { config } from '../config';
 import { getAuthStore } from '../auth/store';
 import type { AuthUser } from '../auth/types';

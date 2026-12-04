@@ -4,8 +4,21 @@ import Foundation
 
 /// DM message requests on the Messages rail (web `DMPanel` + `selectedMessageRequestId`).
 extension EchoHomeModel {
+  /// Rail badge / pinned-row count — wait for load, require a hydrated sender (web
+  /// `requestsWithUser`), and hide channels already present in the DM list.
+  var visibleMessageRequestCount: Int {
+    guard messageRequestsLoaded else { return 0 }
+    let openChannelIDs = Set(snapshot?.conversations.map(\.channelID) ?? [])
+    return EchoMessageRequestListFilter.visible(
+      messageRequests, excludingChannelIDs: openChannelIDs
+    ).count
+  }
+
   func loadMessageRequests() async {
-    guard let messageRequestClient else { return }
+    guard let messageRequestClient else {
+      messageRequestsLoaded = true
+      return
+    }
     messageRequestError = nil
     do {
       messageRequests = try await auth.withAccessTokenRetry { token in
@@ -14,6 +27,7 @@ extension EchoHomeModel {
     } catch {
       messageRequestError = error.localizedDescription
     }
+    messageRequestsLoaded = true
   }
 
   /// Accepts the request and upserts the DM into the home snapshot.
@@ -61,12 +75,23 @@ extension EchoHomeModel {
 }
 
 enum EchoMessageRequestListFilter {
-  static func filtered(
-    _ requests: [EchoMessageRequest], query: String
+  /// Web `requestsWithUser`: only rows with a resolved sender, minus open DMs.
+  static func visible(
+    _ requests: [EchoMessageRequest], excludingChannelIDs: Set<String> = []
   ) -> [EchoMessageRequest] {
+    requests.filter { request in
+      request.sender != nil && !excludingChannelIDs.contains(request.channelID)
+    }
+  }
+
+  static func filtered(
+    _ requests: [EchoMessageRequest], query: String,
+    excludingChannelIDs: Set<String> = []
+  ) -> [EchoMessageRequest] {
+    let base = visible(requests, excludingChannelIDs: excludingChannelIDs)
     let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return requests }
-    return requests.filter { request in
+    guard !trimmed.isEmpty else { return base }
+    return base.filter { request in
       request.senderName.localizedCaseInsensitiveContains(trimmed)
         || request.preview.localizedCaseInsensitiveContains(trimmed)
         || (request.sender?.username?.localizedCaseInsensitiveContains(trimmed) == true)

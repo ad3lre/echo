@@ -99,7 +99,7 @@ struct EchoGuildVoiceView: View {
       Text(peopleCaption)
         .font(.system(size: 12).monospacedDigit())
         .foregroundStyle(EchoTheme.Color.ink(0.48))
-      if isThisChannel, session.phase == .active {
+      if isThisChannel, session.phase == .active, EchoExperimentalVcActivities.isEnabled {
         Button(action: session.activity.togglePicker) {
           Image(systemName: "square.grid.2x2")
             .font(.system(size: 13, weight: .semibold))
@@ -123,13 +123,23 @@ struct EchoGuildVoiceView: View {
                 in: RoundedRectangle(cornerRadius: 8, style: .continuous)
               )
           #else
-            Image(systemName: sideChatCollapsed ? "sidebar.right" : "sidebar.trailing")
+            Image(systemName: sideChatCollapsed ? "bubble.left.and.bubble.right" : "bubble.left.and.bubble.right.fill")
               .font(.system(size: 13, weight: .semibold))
-              .foregroundStyle(EchoTheme.Color.ink(0.7))
+              .foregroundStyle(
+                EchoTheme.Color.ink(sideChatCollapsed ? 0.55 : 0.88))
               .frame(width: 32, height: 32)
+              .background(
+                sideChatCollapsed
+                  ? Color.clear
+                  : EchoTheme.Color.ink(0.08),
+                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+              )
           #endif
         }
         .buttonStyle(.plain)
+        .help(
+          sideChatCollapsed
+            ? EchoCopy.string("Show chat") : EchoCopy.string("Hide chat"))
         .accessibilityLabel(
           sideChatCollapsed
             ? EchoCopy.string("Show chat") : EchoCopy.string("Hide chat"))
@@ -172,18 +182,19 @@ struct EchoGuildVoiceView: View {
   }
 
   private var emptyState: some View {
-    VStack(spacing: 10) {
+    VStack(spacing: 12) {
       Image(systemName: "person.2")
-        .font(.system(size: 36, weight: .light))
-        .foregroundStyle(EchoTheme.Color.ink(0.35))
+        .font(.system(size: 40, weight: .light))
+        .foregroundStyle(EchoTheme.Color.ink(0.32))
       Text(EchoCopy.string("No one is here yet"))
-        .font(.system(size: 14))
-        .foregroundStyle(EchoTheme.Color.ink(0.52))
+        .font(.system(size: 15, weight: .semibold))
+        .foregroundStyle(EchoTheme.Color.ink(0.62))
       Text(EchoCopy.string("Invite a friend to start talking."))
-        .font(.system(size: 12))
+        .font(.system(size: 13))
         .foregroundStyle(EchoTheme.Color.ink(0.42))
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .padding(24)
   }
 
   private func participantContext(_ member: EchoServerMember) -> EchoVoiceParticipantContext? {
@@ -214,87 +225,144 @@ struct EchoGuildVoiceView: View {
   }
 
   private var participantTiles: some View {
-    ScrollView(showsIndicators: false) {
-      VStack(spacing: 12) {
-        ForEach(session.screenShares(currentUserID: userID, name: memberName(for:))) { share in
-          EchoGuildVideoTile(
-            track: share.track, name: share.name, isScreen: true, isLocal: share.isLocal)
+    GeometryReader { proxy in
+      let solo = occupantMembers.count <= 1 && session.screenShares(
+        currentUserID: userID, name: memberName(for:)
+      ).isEmpty
+      ScrollView(showsIndicators: false) {
+        VStack(spacing: 12) {
+          ForEach(session.screenShares(currentUserID: userID, name: memberName(for:))) {
+            share in
+            EchoGuildVideoTile(
+              track: share.track, name: share.name, isScreen: true, isLocal: share.isLocal)
+          }
+          participantGrid(solo: solo, availableWidth: proxy.size.width)
         }
-        participantGrid
+        .padding(tilePadding)
+        .frame(minHeight: proxy.size.height)
       }
-      .padding(16)
     }
   }
 
-  private var participantGrid: some View {
-    LazyVGrid(
-        columns: [GridItem(.adaptive(minimum: 148), spacing: 12)],
+  private var tilePadding: CGFloat {
+    #if os(macOS)
+      16
+    #else
+      14
+    #endif
+  }
+
+  private var tileMinWidth: CGFloat {
+    #if os(macOS)
+      188
+    #else
+      148
+    #endif
+  }
+
+  @ViewBuilder
+  private func participantGrid(solo: Bool, availableWidth: CGFloat) -> some View {
+    if solo, let member = occupantMembers.first {
+      HStack {
+        Spacer(minLength: 0)
+        callTile(member, solo: true, availableWidth: availableWidth)
+          .echoRemoteVolumeControl(
+            session: session, userID: member.userID, name: member.name,
+            enabled: !EchoUserIdentity.matches(member.userID, userID),
+            participant: participantContext(member))
+        Spacer(minLength: 0)
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    } else {
+      LazyVGrid(
+        columns: [GridItem(.adaptive(minimum: tileMinWidth), spacing: 12)],
         spacing: 12
       ) {
         ForEach(occupantMembers) { member in
-          callTile(member)
+          callTile(member, solo: false, availableWidth: availableWidth)
             .echoRemoteVolumeControl(
               session: session, userID: member.userID, name: member.name,
               enabled: !EchoUserIdentity.matches(member.userID, userID),
               participant: participantContext(member))
         }
+      }
     }
   }
 
   @ViewBuilder
-  private func callTile(_ member: EchoServerMember) -> some View {
+  private func callTile(
+    _ member: EchoServerMember, solo: Bool, availableWidth: CGFloat
+  ) -> some View {
     if let camera = session.cameraTrack(for: member.userID, currentUserID: userID) {
       EchoGuildVideoTile(
         track: camera.0, name: member.name, isLocal: camera.isLocal,
         isSpeaking: session.isSpeaking(member.userID))
     } else {
-      avatarTile(member)
+      avatarTile(member, solo: solo, availableWidth: availableWidth)
     }
   }
 
-  private func avatarTile(_ member: EchoServerMember) -> some View {
+  /// Web `.call-tile` audio card — 16:9 stage tile with name strip, solo capped ~360px.
+  private func avatarTile(
+    _ member: EchoServerMember, solo: Bool, availableWidth: CGFloat
+  ) -> some View {
     let speaking = session.isSpeaking(member.userID)
-    return VStack(spacing: 8) {
-      EchoVoiceAvatar(
-        name: member.name,
-        userID: member.userID,
-        avatarURL: member.avatarURL,
-        baseURL: baseURL,
-        accessToken: accessToken,
-        isSpeaking: speaking,
-        size: 72
-      )
-      HStack(spacing: 4) {
-        Text(member.name)
-          .font(.system(size: 13, weight: .semibold))
-          .lineLimit(1)
-          .foregroundStyle(EchoTheme.Color.fg)
-        if channel.isStage, channel.isStageSpeaker(member.userID) {
-          EchoStageSpeakerBadge()
-        }
-        EchoVoiceServerModerationBadge(
-          serverMuted: channel.isServerMuted(member.userID),
-          serverDeafened: channel.isServerDeafened(member.userID)
+    #if os(macOS)
+      let avatarSize: CGFloat = solo ? 96 : 72
+    #else
+      let avatarSize: CGFloat = solo ? 84 : 64
+    #endif
+    let soloWidth = min(360, max(220, availableWidth * 0.55))
+    return ZStack {
+      EchoTheme.Color.ink(speaking ? 0.10 : 0.055)
+      VStack(spacing: 0) {
+        Spacer(minLength: 8)
+        EchoVoiceAvatar(
+          name: member.name,
+          userID: member.userID,
+          avatarURL: member.avatarURL,
+          baseURL: baseURL,
+          accessToken: accessToken,
+          isSpeaking: speaking,
+          size: avatarSize
         )
-        activityBadge(session.activities(for: member.userID))
+        Spacer(minLength: 8)
+        HStack(spacing: 5) {
+          Text(member.name)
+            .font(.system(size: solo ? 14 : 13, weight: .semibold))
+            .lineLimit(1)
+            .foregroundStyle(EchoTheme.Color.fg)
+          if channel.isStage, channel.isStageSpeaker(member.userID) {
+            EchoStageSpeakerBadge()
+          }
+          EchoVoiceServerModerationBadge(
+            serverMuted: channel.isServerMuted(member.userID),
+            serverDeafened: channel.isServerDeafened(member.userID)
+          )
+          activityBadge(session.activities(for: member.userID))
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
       }
     }
-    .frame(maxWidth: .infinity)
-    .padding(.vertical, 18)
-    .background(
-      EchoTheme.Color.ink(speaking ? 0.08 : 0.04),
-      in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-    )
+    .aspectRatio(16 / 9, contentMode: .fit)
+    .frame(maxWidth: solo ? soloWidth : .infinity)
+    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     .overlay {
-      RoundedRectangle(cornerRadius: 14, style: .continuous)
-        .stroke(speaking ? EchoTheme.Color.signInBlue.opacity(0.55) : Color.clear, lineWidth: 2)
+      RoundedRectangle(cornerRadius: 16, style: .continuous)
+        .stroke(
+          speaking
+            ? Color.green.opacity(0.75)
+            : EchoTheme.Color.ink(0.08),
+          lineWidth: speaking ? 2 : 1
+        )
     }
   }
 
   /// `vc_activity_presence` / YouTube phase: peer has an activity surface open.
   @ViewBuilder
   private func activityBadge(_ activities: Set<String>) -> some View {
-    if !activities.isEmpty {
+    if EchoExperimentalVcActivities.isEnabled, !activities.isEmpty {
       Image(systemName: activities.contains("youtube") || activities.contains("watch_together")
           ? "play.rectangle.fill" : "gamecontroller.fill")
         .font(.system(size: 11))
@@ -304,7 +372,7 @@ struct EchoGuildVoiceView: View {
   }
 
   private var controls: some View {
-    HStack(spacing: 16) {
+    HStack(spacing: controlSpacing) {
       if isThisChannel {
         controlCircle(
           icon: (session.isMuted || session.isServerMuted || session.isServerDeafened
@@ -365,11 +433,27 @@ struct EchoGuildVoiceView: View {
       }
     }
     .frame(maxWidth: .infinity)
-    .padding(.vertical, 14)
+    .padding(.vertical, controlBarPadding)
     #if os(iOS)
       .safeAreaPadding(.bottom)
     #endif
     .background(EchoTheme.Color.ink(0.04))
+  }
+
+  private var controlSpacing: CGFloat {
+    #if os(macOS)
+      12
+    #else
+      16
+    #endif
+  }
+
+  private var controlBarPadding: CGFloat {
+    #if os(macOS)
+      12
+    #else
+      14
+    #endif
   }
 
   private func controlCircle(
@@ -380,7 +464,8 @@ struct EchoGuildVoiceView: View {
     action: @escaping () -> Void
   ) -> some View {
     Button(action: action) {
-      VStack(spacing: 5) {
+      #if os(macOS)
+        // Desktop: icon-only control bar (labels via help / VoiceOver), matching web.
         Image(systemName: icon)
           .font(.system(size: 15, weight: .semibold))
           .frame(width: 40, height: 40)
@@ -396,12 +481,34 @@ struct EchoGuildVoiceView: View {
                 ? EchoTheme.Color.mentionPing.opacity(0.18) : EchoTheme.Color.ink(0.10)),
             in: Circle()
           )
-        Text(title)
-          .font(.system(size: 11, weight: .medium))
-          .foregroundStyle(EchoTheme.Color.fg)
-      }
+      #else
+        VStack(spacing: 5) {
+          Image(systemName: icon)
+            .font(.system(size: 15, weight: .semibold))
+            .frame(width: 40, height: 40)
+            .foregroundStyle(
+              destructive
+                ? Color.white
+                : (accent ? EchoTheme.Color.mentionPing : EchoTheme.Color.fg)
+            )
+            .background(
+              destructive
+                ? EchoTheme.Color.mentionPing
+                : (accent
+                  ? EchoTheme.Color.mentionPing.opacity(0.18) : EchoTheme.Color.ink(0.10)),
+              in: Circle()
+            )
+          Text(title)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(EchoTheme.Color.fg)
+        }
+      #endif
     }
     .buttonStyle(.plain)
+    .accessibilityLabel(title)
+    #if os(macOS)
+      .help(title)
+    #endif
   }
 
   private func requestStageSpeak() async {
@@ -416,88 +523,5 @@ struct EchoGuildVoiceView: View {
     } else if let err = servers.memberActionErrorMessage {
       session.presentMediaNotice(err)
     }
-  }
-}
-
-struct EchoGuildChannelSurface: View {
-  let launch: EchoGuildChatLaunch
-  let baseURL: URL
-  let userID: String
-  var accessToken: String? = nil
-  let members: [EchoServerMember]
-  var voiceSession: EchoGuildVoiceSession
-  var servers: EchoServersModel? = nil
-  var onRequestExit: (() -> Void)? = nil
-
-  @Environment(EchoAuthenticationModel.self) private var auth
-  #if os(iOS)
-    @State private var sideChatCollapsed = true
-  #else
-    @State private var sideChatCollapsed = false
-  #endif
-
-  var body: some View {
-    if launch.channel.isVoiceLike {
-      voiceWithSideChat
-    } else {
-      conversation(compact: false, onClose: nil)
-    }
-  }
-
-  @ViewBuilder
-  private var voiceWithSideChat: some View {
-    #if os(macOS)
-      HStack(spacing: 0) {
-        voicePane
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-        if !sideChatCollapsed {
-          conversation(compact: true, onClose: { sideChatCollapsed = true })
-            .frame(width: 268)
-            .frame(maxHeight: .infinity)
-        }
-      }
-    #else
-      ZStack {
-        voicePane
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-        conversation(compact: true, onClose: { sideChatCollapsed = true })
-          .background(EchoTheme.Color.canvas.ignoresSafeArea())
-          .opacity(sideChatCollapsed ? 0 : 1)
-          .allowsHitTesting(!sideChatCollapsed)
-      }
-    #endif
-  }
-
-  private var voicePane: some View {
-    EchoGuildVoiceView(
-      server: launch.server,
-      channel: launch.channel,
-      members: members,
-      baseURL: baseURL,
-      accessToken: accessToken,
-      userID: userID,
-      session: voiceSession,
-      servers: servers,
-      onRequestExit: onRequestExit,
-      sideChatCollapsed: sideChatCollapsed,
-      onToggleSideChat: { sideChatCollapsed.toggle() }
-    )
-  }
-
-  private func conversation(compact: Bool, onClose: (() -> Void)?) -> some View {
-    EchoConversationView(
-      conversation: launch.conversation,
-      baseURL: baseURL,
-      userID: userID,
-      callModel: nil,
-      guildContext: EchoGuildConversationContext(
-        server: launch.server,
-        channel: launch.channel
-      ),
-      onRequestExit: onRequestExit,
-      compactSideChat: compact,
-      onCloseSideChat: onClose
-    )
-    .environment(auth)
   }
 }

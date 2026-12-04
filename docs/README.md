@@ -16,6 +16,8 @@ tree is present on a developer machine.
 | [overview/agents.md](overview/agents.md)                 | Contributor / agent charter                       |
 | [overview/code-placement.md](overview/code-placement.md) | Frontend file placement (CI-enforced)             |
 
+- [Apple development kit](development/apple-devkit.md) — native scenarios, runtime diagnostics, build identity and profiling.
+
 ## Product & contracts
 
 | Doc                                                            | Purpose                          |

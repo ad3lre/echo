@@ -13,6 +13,7 @@ struct EchoServerMessageSearchView: View {
   let members: [EchoServerMember]
   let baseURL: URL
   let userID: String
+  var initialQuery: String = ""
   var onClose: (() -> Void)? = nil
 
   @Environment(\.dismiss) private var dismiss
@@ -42,6 +43,9 @@ struct EchoServerMessageSearchView: View {
     }
     .background(EchoConversationBackground().ignoresSafeArea())
     .task {
+      if query.isEmpty, !initialQuery.isEmpty {
+        query = initialQuery
+      }
       let searchModel =
         model
         ?? EchoServerMessageSearchModel(

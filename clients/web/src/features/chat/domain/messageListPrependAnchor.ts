@@ -126,6 +126,58 @@ export function isAtScrollTopCeiling(
 }
 
 /**
+ * How far the user must move `scrollTop` during an in-flight prepend before we
+ * treat the captured anchor as abandoned (noise / skeleton compensation stays under this).
+ */
+export const PREPEND_USER_ABANDON_THRESHOLD_PX = 80;
+
+export type PrependRestoreStrategy =
+  /** Height delta + bounded anchor snap (user stayed with the captured viewport). */
+  | 'full'
+  /**
+   * Apply height growth only — user scrolled away during the fetch, so snapping
+   * the old anchor would cancel their new position (e.g. scroll-to-bottom).
+   */
+  | 'height-delta-only'
+  /** User is following / at the bottom — pin latest instead of restoring history. */
+  | 'pin-bottom';
+
+export type ResolvePrependRestoreStrategyInput = {
+  scrollTopBefore: number;
+  scrollTopNow: number;
+  distanceFromBottomPx: number;
+  nearBottomPx: number;
+  followNewMessagesToBottom: boolean;
+  abandonThresholdPx?: number;
+};
+
+/**
+ * Decide whether prepend restore may re-claim the viewport.
+ * Anchor snap must not override an intentional scroll-to-bottom / follow-tail.
+ *
+ * Near-bottom alone is not enough — short loaded windows are often "near bottom"
+ * while the user is still reading history at the top of that viewport.
+ */
+export function resolvePrependRestoreStrategy(
+  input: ResolvePrependRestoreStrategyInput,
+): PrependRestoreStrategy {
+  if (input.followNewMessagesToBottom) return 'pin-bottom';
+  const abandonPx =
+    input.abandonThresholdPx ?? PREPEND_USER_ABANDON_THRESHOLD_PX;
+  const userDelta = input.scrollTopNow - input.scrollTopBefore;
+  const scrolledDown = userDelta > abandonPx;
+  if (!scrolledDown) return 'full';
+  if (input.distanceFromBottomPx <= input.nearBottomPx) return 'pin-bottom';
+  // Scrolled down during fetch but not yet at bottom: height delta only.
+  return 'height-delta-only';
+}
+
+export type RestorePrependScrollOptions = {
+  /** Skip bounded anchor snaps (still apply scrollHeight growth). */
+  skipAnchorSnap?: boolean;
+};
+
+/**
  * Single commit for scroll after prepend (one call site).
  * (1) `scrollTop += scrollHeight - scrollHeightBefore` (height growth from merge),
  * (2) At most {@link MAX_PREPEND_ANCHOR_SNAP_PASSES} anchor snaps if still beyond threshold — then stop.
@@ -136,6 +188,7 @@ export function restorePrependScroll(
   container: HTMLElement,
   snapshot: PrependSnapshot,
   driftThresholdPx = ANCHOR_DRIFT_THRESHOLD_PX,
+  options?: RestorePrependScrollOptions,
 ): PrependScrollRestoreResult {
   const hAfter = container.scrollHeight;
   const heightDelta = hAfter - snapshot.scrollHeightBefore;
@@ -148,17 +201,22 @@ export function restorePrependScroll(
 
   let anchorSnapDeltaApplied = 0;
   let anchorSnapPassesUsed = 0;
-  for (let pass = 0; pass < MAX_PREPEND_ANCHOR_SNAP_PASSES; pass += 1) {
-    const measured = measureMessageTopInContainer(
-      container,
-      snapshot.anchorMessageId,
-    );
-    if (measured == null) break;
-    const snap = measured - snapshot.anchorTopBefore;
-    if (Math.abs(snap) <= driftThresholdPx) break;
-    container.scrollTop = clampScrollTop(container, container.scrollTop + snap);
-    anchorSnapDeltaApplied += snap;
-    anchorSnapPassesUsed += 1;
+  if (!options?.skipAnchorSnap) {
+    for (let pass = 0; pass < MAX_PREPEND_ANCHOR_SNAP_PASSES; pass += 1) {
+      const measured = measureMessageTopInContainer(
+        container,
+        snapshot.anchorMessageId,
+      );
+      if (measured == null) break;
+      const snap = measured - snapshot.anchorTopBefore;
+      if (Math.abs(snap) <= driftThresholdPx) break;
+      container.scrollTop = clampScrollTop(
+        container,
+        container.scrollTop + snap,
+      );
+      anchorSnapDeltaApplied += snap;
+      anchorSnapPassesUsed += 1;
+    }
   }
 
   return {

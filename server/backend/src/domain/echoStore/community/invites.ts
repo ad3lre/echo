@@ -57,7 +57,8 @@ export function resolveEchoInviteLimits(opts?: CreateEchoInviteOpts): {
     age = ECHO_INVITE_DEFAULT_MAX_AGE_SEC;
   }
   age = Math.floor(age);
-  let maxAgeSec: number | null = age === 0 ? null : age;
+  let maxAgeSec: number | null =
+    age === 0 ? null : Math.min(age, ECHO_INVITE_MAX_AGE_SEC_CAP);
   if (
     skip &&
     (maxAgeSec === null || maxAgeSec > ECHO_INVITE_DEFAULT_MAX_AGE_SEC)
@@ -287,7 +288,7 @@ export async function getEchoInvitePreview(
        AND cat_ov.permission_overrides->'VIEW_CHANNEL' IS DISTINCT FROM 'false'::jsonb
        AND EXISTS (
          SELECT 1 FROM echo_roles r
-         WHERE r.server_id = ch.server_id AND r.name = '@everyone'
+         WHERE r.server_id = ch.server_id AND r.name IN ('@everyone', '@members', '@global')
            AND (r.permissions ? 'VIEW_CHANNEL')
            AND NOT EXISTS (
              SELECT 1 FROM echo_channel_permission_overwrite_rows ow

@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'crypto';
 import type pg from 'pg';
 import { config } from '../config';
+import { sanitizeWebhookAvatarUrl } from '../services/uploads/webhookMediaUrl';
 import { safeCompare } from '../shared/safeCompare';
 import { nextEchoSnowflakeId } from './echoSnowflake';
 
@@ -144,7 +145,7 @@ export async function createEchoChannelWebhook(
   const name = opts.name.trim().slice(0, 80) || 'Webhook';
   const avatarUrl =
     typeof opts.avatarUrl === 'string' && opts.avatarUrl.trim()
-      ? opts.avatarUrl.trim().slice(0, 2048)
+      ? (sanitizeWebhookAvatarUrl(opts.avatarUrl) ?? null)
       : null;
   await pool.query(
     `
@@ -253,7 +254,7 @@ export async function updateEchoChannelWebhookByToken(
   let avatarUrl: string | null | undefined;
   if (patch.avatarUrl === null) avatarUrl = null;
   else if (typeof patch.avatarUrl === 'string' && patch.avatarUrl.trim()) {
-    avatarUrl = patch.avatarUrl.trim().slice(0, 2048);
+    avatarUrl = sanitizeWebhookAvatarUrl(patch.avatarUrl) ?? null;
   }
 
   const sets: string[] = [];

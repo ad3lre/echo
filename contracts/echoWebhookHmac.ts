@@ -34,7 +34,7 @@ function safeCompareHex(left: string, right: string): boolean {
       Buffer.from(right, 'utf8'),
     );
   } catch {
-    return left === right;
+    return false;
   }
 }
 

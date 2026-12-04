@@ -14,7 +14,15 @@ export const ECHO_UPLOAD_STORAGE_KEY_MAX_LEN = 512;
 export function isSafeEchoUploadStorageKeyPath(key: string): boolean {
   const t = key.trim();
   if (!t || t.length > ECHO_UPLOAD_STORAGE_KEY_MAX_LEN) return false;
-  if (t.includes('..') || t.startsWith('/') || t.startsWith('\\')) return false;
+  if (
+    t.includes('..') ||
+    t.includes('\\') ||
+    t.includes('\0') ||
+    t.startsWith('/') ||
+    /%2e|%2f|%5c|%00/i.test(t)
+  ) {
+    return false;
+  }
   if (t.toLowerCase().startsWith('data:')) return false;
   return true;
 }

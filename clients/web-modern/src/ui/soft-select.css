@@ -1,0 +1,201 @@
+/* Soft select — glass trigger + floating menu, no light-mode shadows. */
+
+.soft-select {
+  position: relative;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.soft-select-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--density-row-min, 44px);
+  border: 1px solid var(--border);
+  border-radius: var(--density-row-radius, 14px);
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--border) 16%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+}
+
+html[data-theme='light'] .soft-select-trigger {
+  background: color-mix(in srgb, var(--border) 32%, #fff);
+}
+
+.soft-select-trigger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--border) 26%, transparent);
+}
+
+html[data-theme='light'] .soft-select-trigger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--border) 42%, #fff);
+}
+
+.soft-select-trigger:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.soft-select.is-open .soft-select-trigger {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--border) 22%, transparent);
+}
+
+html[data-theme='light'] .soft-select.is-open .soft-select-trigger {
+  background: color-mix(in srgb, var(--border) 38%, #fff);
+}
+
+.soft-select-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.soft-select-leading {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--ink-muted);
+}
+
+.soft-select-leading svg {
+  width: 15px;
+  height: 15px;
+}
+
+.soft-select-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.soft-select-value.is-placeholder {
+  color: var(--ink-placeholder);
+  font-weight: 500;
+}
+
+.soft-select-chevron {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--ink-muted);
+  transition: transform 160ms ease;
+}
+
+.soft-select.is-open .soft-select-chevron {
+  transform: rotate(180deg);
+}
+
+.soft-select-menu {
+  position: fixed;
+  /* Above chat/settings modals (≈240) so poll duration etc. aren’t buried. */
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-glass, var(--surface-strong, #1c1f2a));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--ink);
+  animation: soft-select-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme='light'] .soft-select-menu {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: #ffffff;
+}
+
+@keyframes soft-select-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.soft-select-menu-scroll {
+  overflow-y: auto;
+  padding: 6px;
+  max-height: inherit;
+  scrollbar-width: thin;
+  scrollbar-color: var(
+      --scroll-thumb,
+      color-mix(in srgb, var(--border) 55%, transparent)
+    )
+    transparent;
+}
+
+.soft-select-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.soft-select-option:hover,
+.soft-select-option.is-active {
+  background: color-mix(in srgb, var(--border) 28%, transparent);
+}
+
+.soft-select-option.is-selected {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+html[data-theme='light'] .soft-select-option.is-selected {
+  background: color-mix(in srgb, var(--accent) 10%, #fff);
+}
+
+.soft-select-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.soft-select-option-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.soft-select-option-label {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.soft-select-option-desc {
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.soft-select-check {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--accent);
+}

@@ -32,7 +32,7 @@ export async function deleteEchoServerIpBansForBannedUser(
 }
 
 export async function upsertEchoServerIpBanAfterUserBan(
-  pool: pg.Pool,
+  pool: pg.Pool | pg.PoolClient,
   params: {
     serverId: string;
     targetUserId: string;
@@ -63,9 +63,12 @@ export async function upsertEchoServerIpBanAfterUserBan(
       NOW()
     )
     ON CONFLICT (server_id, ip) DO UPDATE SET
-      expires_at = EXCLUDED.expires_at,
+      expires_at = CASE
+        WHEN echo_server_ip_bans.expires_at IS NULL OR EXCLUDED.expires_at IS NULL THEN NULL
+        ELSE GREATEST(echo_server_ip_bans.expires_at, EXCLUDED.expires_at)
+      END,
       banned_user_id = EXCLUDED.banned_user_id,
-      reason = EXCLUDED.reason,
+      reason = COALESCE(EXCLUDED.reason, echo_server_ip_bans.reason),
       banned_by = EXCLUDED.banned_by,
       created_at = NOW()
     `,

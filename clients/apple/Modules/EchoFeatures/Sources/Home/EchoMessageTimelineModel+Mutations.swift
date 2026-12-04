@@ -215,6 +215,7 @@ extension EchoMessageTimelineModel {
             currentUserID: userID,
             before: nil,
             after: after,
+            around: nil,
             limit: pageSize
           )
         }
@@ -257,7 +258,6 @@ extension EchoMessageTimelineModel {
       for message in newMessages { reconcileOptimistic(matching: message) }
     }
     var byID = Dictionary(uniqueKeysWithValues: messages.map { ($0.id, $0) })
-    var order = messages.map(\.id)
     for message in newMessages {
       if let existing = byID[message.id] {
         // Live `message` events often omit reactions — keep chips we already have.
@@ -267,14 +267,22 @@ extension EchoMessageTimelineModel {
           : message
       } else {
         byID[message.id] = message
-        order.append(message.id)
       }
     }
-    var next = order.compactMap { byID[$0] }
+    // Chronological order — never append out-of-order bridge/socket rows to the
+    // bottom (that stuck old Discord imports at the end of the timeline).
+    var next = byID.values.sorted(by: Self.chronologicalMessageOrder)
     if next.count > maximumWindowSize {
       next = Array(next.suffix(maximumWindowSize))
     }
     messages = next
+  }
+
+  static func chronologicalMessageOrder(_ lhs: EchoMessage, _ rhs: EchoMessage) -> Bool {
+    let left = lhs.timestamp ?? .distantPast
+    let right = rhs.timestamp ?? .distantPast
+    if left != right { return left < right }
+    return lhs.id < rhs.id
   }
 
   func removeOptimistic(id: String) {

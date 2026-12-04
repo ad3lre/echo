@@ -68,10 +68,18 @@ export async function evaluatePasswordLoginGates(input: {
     };
   }
 
-  if (loginEmailIpOtpEnforced() && email && user.emailVerified) {
+  // Seed / non-routable inboxes cannot receive new-IP OTP mail.
+  const emailNorm = email.toLowerCase();
+  const nonDeliverableSeedInbox = emailNorm.endsWith('.invalid');
+
+  if (
+    loginEmailIpOtpEnforced() &&
+    email &&
+    user.emailVerified &&
+    !nonDeliverableSeedInbox
+  ) {
     const trusted = await isTrustedLoginIp(user.id, ipDigest);
     if (!trusted) {
-      const emailNorm = email.toLowerCase();
       try {
         const { plainCode } = await issueLoginEmailIpOtp({
           userId: user.id,

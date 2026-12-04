@@ -1,0 +1,365 @@
+/* Interface density — Comfortable is the baseline (current shell).
+   Compact / spacious set html[data-echo-density]. */
+
+:root {
+  --density-row-min: 40px;
+  --density-row-min-lg: 48px;
+  --density-row-pad-y: 10px;
+  --density-row-pad-x: 10px;
+  --density-row-gap: 12px;
+  --density-row-radius: 16px;
+
+  --density-dm-min: 64px;
+  --density-dm-pad-y: 12px;
+  --density-dm-pad-x: 12px;
+  --density-dm-gap: 14px;
+  --density-dm-radius: 18px;
+  --density-dm-avatar: 48px;
+  --density-dm-name: 15px;
+  --density-dm-snippet: 13px;
+  --density-dm-sidebar-avatar: 40px;
+
+  --density-voice-pad-y: 10px;
+  --density-voice-pad-x: 10px;
+  --density-voice-pad-left: 34px;
+  --density-voice-avatar: 22px;
+  --density-voice-flag: 14px;
+  --density-voice-name: 14px;
+
+  --density-scroll-gap: 12px;
+  --density-scroll-pad-y: 4px;
+  --density-scroll-pad-x: 10px;
+  --density-category-pad-y: 8px;
+  --density-top-pad-y: 14px;
+  --density-top-pad-x: 16px;
+
+  --density-msg-mt: 1.0625rem;
+  --density-msg-first-mt: 1.5rem;
+  --density-msg-py: 0.125rem;
+  --density-msg-grouped-py: 0.125rem;
+  --density-msg-gap: 16px;
+  --density-msg-avatar: 40px;
+  --density-msg-pad-x: 48px;
+  --density-msg-pad-left: 16px;
+  --density-messages-pad-y: 8px;
+  --density-messages-pad-x: 12px;
+
+  --density-member-avatar: 32px;
+  --density-member-pad-y: 7px;
+  --density-member-pad-x: 8px;
+  --density-member-gap: 10px;
+  --density-member-list-gap: 2px;
+  --density-member-group-mt: 18px;
+  --density-member-name: 13px;
+  --density-member-heading-mb: 8px;
+  --density-member-pad-bottom: 20px;
+
+  --density-header-pad-y: 14px;
+  --density-header-pad-x: 20px;
+  --density-header-gap: 16px;
+  --density-header-mark: 40px;
+  --density-header-mark-radius: 12px;
+  --density-icon-btn: 34px;
+
+  --density-composer-wrap-y: 8px;
+  --density-composer-wrap-x: 16px;
+  --density-composer-wrap-bottom: 14px;
+  --density-composer-pad: 6px;
+  --density-composer-radius: 20px;
+  --density-composer-font: 15px;
+  --density-composer-btn: 34px;
+
+  --density-search-row-pad-y: 12px;
+  --density-search-row-pad-x: 16px;
+
+  /* Role manage popout (Comfortable — touch-first). */
+  --density-role-min: 48px;
+  --density-role-pad-y: 13px;
+  --density-role-pad-x: 14px;
+  --density-role-gap: 5px;
+  --density-role-radius: 14px;
+  --density-role-font: 14px;
+  --density-role-dot: 10px;
+  --density-role-state: 13px;
+  /* Quick-profile chips — keep compact vs. body/note text. */
+  --density-role-chip-pad-y: 5px;
+  --density-role-chip-pad-x: 10px;
+  --density-role-chip-font: 12px;
+  --density-role-chip-gap: 6px;
+  --density-role-chip-dot: 8px;
+  --density-role-chip-icon: 11px;
+  --density-role-search-h: 44px;
+  --density-role-tab-min: 40px;
+  --density-role-tab-pad-y: 10px;
+  --density-role-tab-pad-x: 14px;
+  --density-role-tab-font: 13px;
+  --density-role-popout-pad: 14px;
+  --density-role-popout-width: 312px;
+
+  /* Full voice call view + panel connection bar. */
+  --density-vc-header-h: 52px;
+  --density-vc-header-pad-x: 16px;
+  --density-vc-header-title: 15px;
+  --density-vc-chip-h: 32px;
+  --density-vc-stage-pad: 16px;
+  --density-vc-grid-gap: 12px;
+  --density-vc-grid-gap-lg: 14px;
+  --density-vc-tile-radius: 16px;
+  --density-vc-tile-avatar: 72px;
+  --density-vc-tile-pad: 10px;
+  --density-vc-controls-pad-y: 14px;
+  --density-vc-controls-pad-x: 16px;
+  --density-vc-controls-gap: 10px;
+  --density-vc-ctrl-h: 44px;
+  --density-vc-ctrl-pad-x: 16px;
+  --density-vc-ctrl-radius: 14px;
+  --density-vc-bar-min: 72px;
+  --density-vc-bar-pad-y: 14px;
+  --density-vc-bar-pad-x: 10px;
+  --density-vc-bar-btn: 44px;
+  --density-vc-bar-icon: 17px;
+
+  --density-forum-card-min: 88px;
+  --density-forum-card-pad-y: 10px;
+  --density-forum-card-pad-x: 12px;
+}
+
+html[data-echo-density='compact'] {
+  --density-row-min: 32px;
+  --density-row-min-lg: 40px;
+  --density-row-pad-y: 5px;
+  --density-row-pad-x: 8px;
+  --density-row-gap: 8px;
+  --density-row-radius: 12px;
+
+  --density-dm-min: 48px;
+  --density-dm-pad-y: 7px;
+  --density-dm-pad-x: 8px;
+  --density-dm-gap: 10px;
+  --density-dm-radius: 14px;
+  --density-dm-avatar: 36px;
+  --density-dm-name: 14px;
+  --density-dm-snippet: 12px;
+  --density-dm-sidebar-avatar: 32px;
+
+  --density-voice-pad-y: 5px;
+  --density-voice-pad-x: 8px;
+  --density-voice-pad-left: 28px;
+  --density-voice-avatar: 18px;
+  --density-voice-flag: 12px;
+  --density-voice-name: 13px;
+
+  --density-scroll-gap: 8px;
+  --density-scroll-pad-y: 2px;
+  --density-scroll-pad-x: 8px;
+  --density-category-pad-y: 4px;
+  --density-top-pad-y: 10px;
+  --density-top-pad-x: 12px;
+
+  --density-msg-mt: 0.7rem;
+  --density-msg-first-mt: 1rem;
+  --density-msg-py: 0.0625rem;
+  --density-msg-grouped-py: 0.0312rem;
+  --density-msg-gap: 12px;
+  --density-msg-avatar: 36px;
+  --density-msg-pad-x: 40px;
+  --density-msg-pad-left: 12px;
+  --density-messages-pad-y: 4px;
+  --density-messages-pad-x: 8px;
+
+  --density-member-avatar: 28px;
+  --density-member-pad-y: 4px;
+  --density-member-pad-x: 6px;
+  --density-member-gap: 8px;
+  --density-member-list-gap: 1px;
+  --density-member-group-mt: 12px;
+  --density-member-name: 12.5px;
+  --density-member-heading-mb: 5px;
+  --density-member-pad-bottom: 14px;
+
+  --density-header-pad-y: 8px;
+  --density-header-pad-x: 14px;
+  --density-header-gap: 10px;
+  --density-header-mark: 32px;
+  --density-header-mark-radius: 10px;
+  --density-icon-btn: 28px;
+
+  --density-composer-wrap-y: 6px;
+  --density-composer-wrap-x: 12px;
+  --density-composer-wrap-bottom: 10px;
+  --density-composer-pad: 4px;
+  --density-composer-radius: 16px;
+  --density-composer-font: 14px;
+  --density-composer-btn: 28px;
+
+  --density-search-row-pad-y: 8px;
+  --density-search-row-pad-x: 12px;
+
+  --density-role-min: 36px;
+  --density-role-pad-y: 8px;
+  --density-role-pad-x: 10px;
+  --density-role-gap: 2px;
+  --density-role-radius: 11px;
+  --density-role-font: 12.5px;
+  --density-role-dot: 7px;
+  --density-role-state: 11px;
+  --density-role-chip-pad-y: 3px;
+  --density-role-chip-pad-x: 8px;
+  --density-role-chip-font: 11px;
+  --density-role-chip-gap: 4px;
+  --density-role-chip-dot: 6px;
+  --density-role-chip-icon: 10px;
+  --density-role-search-h: 36px;
+  --density-role-tab-min: 32px;
+  --density-role-tab-pad-y: 6px;
+  --density-role-tab-pad-x: 10px;
+  --density-role-tab-font: 11.5px;
+  --density-role-popout-pad: 12px;
+  --density-role-popout-width: 276px;
+
+  --density-vc-header-h: 44px;
+  --density-vc-header-pad-x: 12px;
+  --density-vc-header-title: 14px;
+  --density-vc-chip-h: 28px;
+  --density-vc-stage-pad: 10px;
+  --density-vc-grid-gap: 8px;
+  --density-vc-grid-gap-lg: 10px;
+  --density-vc-tile-radius: 12px;
+  --density-vc-tile-avatar: 56px;
+  --density-vc-tile-pad: 8px;
+  --density-vc-controls-pad-y: 10px;
+  --density-vc-controls-pad-x: 12px;
+  --density-vc-controls-gap: 6px;
+  --density-vc-ctrl-h: 36px;
+  --density-vc-ctrl-pad-x: 12px;
+  --density-vc-ctrl-radius: 11px;
+  --density-vc-bar-min: 56px;
+  --density-vc-bar-pad-y: 10px;
+  --density-vc-bar-pad-x: 8px;
+  --density-vc-bar-btn: 36px;
+  --density-vc-bar-icon: 15px;
+
+  --density-forum-card-min: 72px;
+  --density-forum-card-pad-y: 8px;
+  --density-forum-card-pad-x: 10px;
+}
+
+html[data-echo-density='spacious'] {
+  --density-row-min: 46px;
+  --density-row-min-lg: 52px;
+  --density-row-pad-y: 12px;
+  --density-row-pad-x: 12px;
+  --density-row-gap: 14px;
+  --density-row-radius: 18px;
+
+  --density-dm-min: 72px;
+  --density-dm-pad-y: 14px;
+  --density-dm-pad-x: 14px;
+  --density-dm-gap: 16px;
+  --density-dm-radius: 20px;
+  --density-dm-avatar: 52px;
+  --density-dm-name: 15px;
+  --density-dm-snippet: 13px;
+  --density-dm-sidebar-avatar: 44px;
+
+  --density-voice-pad-y: 12px;
+  --density-voice-pad-x: 12px;
+  --density-voice-pad-left: 38px;
+  --density-voice-avatar: 24px;
+  --density-voice-flag: 15px;
+  --density-voice-name: 14.5px;
+
+  --density-scroll-gap: 14px;
+  --density-scroll-pad-y: 6px;
+  --density-scroll-pad-x: 12px;
+  --density-category-pad-y: 10px;
+  --density-top-pad-y: 16px;
+  --density-top-pad-x: 18px;
+
+  --density-msg-mt: 1.25rem;
+  --density-msg-first-mt: 1.75rem;
+  --density-msg-py: 0.1875rem;
+  --density-msg-grouped-py: 0.125rem;
+  --density-msg-gap: 18px;
+  --density-msg-avatar: 40px;
+  --density-msg-pad-x: 52px;
+  --density-msg-pad-left: 18px;
+  --density-messages-pad-y: 10px;
+  --density-messages-pad-x: 14px;
+
+  --density-member-avatar: 36px;
+  --density-member-pad-y: 9px;
+  --density-member-pad-x: 10px;
+  --density-member-gap: 12px;
+  --density-member-list-gap: 3px;
+  --density-member-group-mt: 22px;
+  --density-member-name: 13.5px;
+  --density-member-heading-mb: 10px;
+  --density-member-pad-bottom: 24px;
+
+  --density-header-pad-y: 16px;
+  --density-header-pad-x: 22px;
+  --density-header-gap: 18px;
+  --density-header-mark: 44px;
+  --density-header-mark-radius: 14px;
+  --density-icon-btn: 36px;
+
+  --density-composer-wrap-y: 10px;
+  --density-composer-wrap-x: 18px;
+  --density-composer-wrap-bottom: 16px;
+  --density-composer-pad: 8px;
+  --density-composer-radius: 22px;
+  --density-composer-font: 15px;
+  --density-composer-btn: 36px;
+
+  --density-search-row-pad-y: 14px;
+  --density-search-row-pad-x: 18px;
+
+  --density-role-min: 52px;
+  --density-role-pad-y: 14px;
+  --density-role-pad-x: 15px;
+  --density-role-gap: 6px;
+  --density-role-radius: 16px;
+  --density-role-font: 14.5px;
+  --density-role-dot: 11px;
+  --density-role-state: 13.5px;
+  --density-role-chip-pad-y: 6px;
+  --density-role-chip-pad-x: 11px;
+  --density-role-chip-font: 12.5px;
+  --density-role-chip-gap: 7px;
+  --density-role-chip-dot: 9px;
+  --density-role-chip-icon: 12px;
+  --density-role-search-h: 48px;
+  --density-role-tab-min: 44px;
+  --density-role-tab-pad-y: 11px;
+  --density-role-tab-pad-x: 15px;
+  --density-role-tab-font: 13.5px;
+  --density-role-popout-pad: 16px;
+  --density-role-popout-width: 336px;
+
+  --density-vc-header-h: 56px;
+  --density-vc-header-pad-x: 18px;
+  --density-vc-header-title: 16px;
+  --density-vc-chip-h: 34px;
+  --density-vc-stage-pad: 20px;
+  --density-vc-grid-gap: 14px;
+  --density-vc-grid-gap-lg: 16px;
+  --density-vc-tile-radius: 18px;
+  --density-vc-tile-avatar: 80px;
+  --density-vc-tile-pad: 12px;
+  --density-vc-controls-pad-y: 16px;
+  --density-vc-controls-pad-x: 18px;
+  --density-vc-controls-gap: 12px;
+  --density-vc-ctrl-h: 48px;
+  --density-vc-ctrl-pad-x: 18px;
+  --density-vc-ctrl-radius: 16px;
+  --density-vc-bar-min: 80px;
+  --density-vc-bar-pad-y: 16px;
+  --density-vc-bar-pad-x: 12px;
+  --density-vc-bar-btn: 48px;
+  --density-vc-bar-icon: 18px;
+
+  --density-forum-card-min: 96px;
+  --density-forum-card-pad-y: 12px;
+  --density-forum-card-pad-x: 14px;
+}

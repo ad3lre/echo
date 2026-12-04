@@ -1,0 +1,291 @@
+/* Soft platform gates — downtime / deploy / welcome-back. No light-mode shadows. */
+
+.pgate {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(
+      70% 55% at 20% 18%,
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      60% 50% at 88% 78%,
+      color-mix(in srgb, #38bdf8 14%, transparent),
+      transparent 62%
+    ),
+    color-mix(in srgb, var(--bg) 92%, #000);
+  color: var(--ink);
+}
+
+.pgate-deploy {
+  background:
+    radial-gradient(
+      55% 45% at 50% 30%,
+      color-mix(in srgb, var(--accent) 26%, transparent),
+      transparent 65%
+    ),
+    color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.pgate-card {
+  position: relative;
+  isolation: isolate;
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 36px 28px 28px;
+  border-radius: 24px;
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--bg-panel) 94%, transparent);
+  text-align: center;
+  overflow: hidden;
+}
+
+.pgate-card.is-compact {
+  padding: 28px 24px 22px;
+  gap: 10px;
+}
+
+html[data-theme='light'] .pgate-card,
+html[data-theme='sun'] .pgate-card {
+  background: color-mix(in srgb, #fff 96%, var(--bg-panel));
+}
+
+.pgate-orb {
+  position: absolute;
+  inset: -30% auto auto 20%;
+  width: 180px;
+  height: 180px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 35%, transparent),
+    transparent 70%
+  );
+  filter: blur(8px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pgate-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink-secondary);
+}
+
+.pgate-icon.is-accent {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent-ink, var(--accent));
+}
+
+.pgate-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pgate-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.pgate-title.is-sm {
+  font-size: 1.1rem;
+}
+
+.pgate-body {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.pgate-count {
+  position: relative;
+  z-index: 1;
+  margin: 4px 0;
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--accent-ink, var(--accent));
+  line-height: 1;
+}
+
+.pgate-cta {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink-on-accent, #fff);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pgate-cta:hover {
+  background: var(--accent-hover);
+}
+
+.pgate-cta svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pgate-hint {
+  position: relative;
+  z-index: 1;
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.wb-strip {
+  position: absolute;
+  z-index: 28;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(520px, calc(100% - 24px));
+  min-height: 44px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+  backdrop-filter: blur(12px);
+  animation: wb-strip-in 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme='light'] .wb-strip,
+html[data-theme='sun'] .wb-strip {
+  background: color-mix(in srgb, #fff 94%, var(--bg-panel));
+}
+
+.wb-strip-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-ink, var(--accent));
+  flex-shrink: 0;
+}
+
+.wb-strip.is-connected .wb-strip-icon {
+  background: color-mix(in srgb, var(--online, #3ba55d) 18%, transparent);
+  color: var(--online, #3ba55d);
+}
+
+.wb-strip.is-reconnecting .wb-strip-icon {
+  background: color-mix(
+    in srgb,
+    var(--warning-accent, #faa61a) 18%,
+    transparent
+  );
+  color: var(--warning-accent, #faa61a);
+}
+
+.wb-strip-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.wb-strip-spin {
+  animation: wb-strip-spin 0.9s linear infinite;
+}
+
+@keyframes wb-strip-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.wb-strip-spacer {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.wb-strip-copy {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.wb-strip-dismiss {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.wb-strip-dismiss:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.wb-strip-dismiss svg {
+  width: 15px;
+  height: 15px;
+}
+
+@keyframes wb-strip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-strip {
+    animation: none;
+  }
+
+  .wb-strip-spin {
+    animation: none;
+  }
+}

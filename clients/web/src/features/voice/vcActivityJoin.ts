@@ -5,6 +5,7 @@ import {
   YOUTUBE_INTEGRATION_ENABLED,
 } from '@shared/integrationKillSwitches';
 import { ECHOED_NAMES_VC_ACTIVITY_ENABLED } from '@shared/vcActivityCatalog';
+import { isVcActivitiesFeatureEnabled } from '@/features/voice/vcActivityFeatureToggle';
 import type {
   VcActivityPresenceKind,
   VcActivityUiPhase,
@@ -34,6 +35,7 @@ const PRESENCE_KIND_PRIORITY: readonly VcActivityPresenceKind[] = [
 export function primaryVcActivityPresenceKind(
   kinds: readonly VcActivityPresenceKind[],
 ): VcActivityPresenceKind | null {
+  if (!isVcActivitiesFeatureEnabled) return null;
   let visible = kinds;
   if (!YOUTUBE_INTEGRATION_ENABLED) {
     visible = visible.filter((k) => k !== 'youtube');
@@ -114,6 +116,10 @@ export function applyVcActivityUiPhase(
   phase: VcActivityUiPhase,
   openers: VcActivityPhaseOpeners,
 ): void {
+  if (!isVcActivitiesFeatureEnabled) {
+    openers.closeVcActivity();
+    return;
+  }
   switch (phase) {
     case 'closed':
       openers.closeVcActivity();

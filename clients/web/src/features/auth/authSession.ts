@@ -364,7 +364,10 @@ export const useAuthSessionStore = defineStore('authSession', () => {
         });
         return null;
       }
-      authStateGeneration.value += 1;
+      const prevUserId = backendUser.value?.id ?? null;
+      if (prevUserId !== user.id) {
+        authStateGeneration.value += 1;
+      }
       planLimits.value = pl ?? null;
       if (
         !applyRestoredProfile(user, {
@@ -421,11 +424,30 @@ export const useAuthSessionStore = defineStore('authSession', () => {
     }
   }
 
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.addEventListener === 'function'
+  ) {
+    window.addEventListener('storage', (ev: StorageEvent) => {
+      if (
+        ev.key === USER_CACHE_KEY &&
+        ev.newValue === null &&
+        backendUser.value
+      ) {
+        clearLocalTokens();
+      }
+    });
+  }
+
   async function logout() {
     try {
       await authLogout(refreshToken.value);
     } catch {
-      /* still clear client state */
+      try {
+        await authLogout(refreshToken.value);
+      } catch {
+        /* still clear client state */
+      }
     }
     setSkipAutoGuestAfterLogout();
     clearLocalTokens();
@@ -436,7 +458,11 @@ export const useAuthSessionStore = defineStore('authSession', () => {
     try {
       await authLogoutAllSessions();
     } catch {
-      /* still clear client */
+      try {
+        await authLogoutAllSessions();
+      } catch {
+        /* still clear client */
+      }
     }
     setSkipAutoGuestAfterLogout();
     clearLocalTokens();

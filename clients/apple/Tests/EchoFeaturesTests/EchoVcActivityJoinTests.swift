@@ -4,6 +4,16 @@ import Testing
 
 @Suite("VC activity join helpers")
 struct EchoVcActivityJoinTests {
+  init() {
+    EchoExperimentalVcActivities.testingOverride = true
+  }
+
+  @Test func primaryReturnsNilWhenExperimentalGateIsOff() {
+    EchoExperimentalVcActivities.testingOverride = false
+    defer { EchoExperimentalVcActivities.testingOverride = true }
+    #expect(EchoVcActivityJoin.primaryPresenceKind(in: ["hangman", "activities"]) == nil)
+  }
+
   @Test func primaryPrefersHangmanOverWatchTogether() {
     let kind = EchoVcActivityJoin.primaryPresenceKind(in: [
       "watch_together", "hangman", "activities",
@@ -29,6 +39,7 @@ struct EchoVcActivityJoinTests {
 
   @MainActor
   @Test func presenceStoreResolvesOngoing() {
+    EchoExperimentalVcActivities.testingOverride = true
     let store = EchoVcActivityPresenceStore.shared
     store.clearSession()
     store.bind(serverID: "s1", channelID: "v1")

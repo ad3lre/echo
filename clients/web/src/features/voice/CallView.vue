@@ -6,6 +6,7 @@ import StreamVideoTile from '@/features/voice/components/StreamVideoTile.vue';
 import type { StreamVideoTileTrack } from '@/features/voice/composables/streamVideoTileTrack';
 import VcActivityPresenceBadges from '@/features/voice/VcActivityPresenceBadges.vue';
 import VcActivityKingCrown from '@/features/voice/VcActivityKingCrown.vue';
+import { isVcActivitiesFeatureEnabled } from '@/features/voice/vcActivityFeatureToggle';
 import { voiceMuteDeafenHoverTitle } from '@/features/voice/voiceIndicatorHints';
 import VoiceChannelUserLimitBadge from '@/features/voice/VoiceChannelUserLimitBadge.vue';
 import {
@@ -285,7 +286,10 @@ const {
               {{ dmCallPresenceLabel(p.dmCallPresence) }}
             </div>
             <div
-              v-if="p.isVcActivityKing || p.activityPresence?.length"
+              v-if="
+                isVcActivitiesFeatureEnabled &&
+                (p.isVcActivityKing || p.activityPresence?.length)
+              "
               class="call-tile-activity-badges flex items-center gap-0.5"
             >
               <VcActivityKingCrown

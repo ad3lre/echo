@@ -11,6 +11,7 @@ enum EchoVcActivityJoin {
   ]
 
   static func primaryPresenceKind(in kinds: Set<String>) -> String? {
+    guard EchoExperimentalVcActivities.isEnabled else { return nil }
     var visible = kinds
     if !EchoVcActivity.youtubeIntegrationEnabled {
       visible.remove("youtube")
@@ -41,6 +42,10 @@ enum EchoVcActivityJoin {
   /// Open the guild VC activity surface for `phase` (voice should already be connected).
   @MainActor
   static func applyUiPhase(_ phase: String, session: EchoGuildVoiceSession) {
+    guard EchoExperimentalVcActivities.isEnabled else {
+      session.activity.close()
+      return
+    }
     let controller = session.activity
     switch phase {
     case "closed":

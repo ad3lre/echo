@@ -3,6 +3,7 @@ import { echoT } from '@/i18n';
 import { icons } from '@/assets/icons';
 import { computed, inject, watch } from 'vue';
 import { LAYOUT_CHAT_SURFACE_KEY } from '@/features/layout/layoutInjectionKeys';
+import { isVcActivitiesFeatureEnabled } from '@/features/voice/vcActivityFeatureToggle';
 
 const props = defineProps<{
   liveKitState: 'idle' | 'connecting' | 'connected' | 'error';
@@ -231,6 +232,7 @@ watch(
               </svg>
             </button>
             <button
+              v-if="isVcActivitiesFeatureEnabled"
               type="button"
               class="vc-mobile-dock__util vc-mobile-dock__util--activities"
               :aria-label="echoT('b28.vdock.voiceActivities')"

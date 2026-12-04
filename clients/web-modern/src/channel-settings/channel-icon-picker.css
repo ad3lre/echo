@@ -1,0 +1,251 @@
+.cip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cip-compact {
+  flex-shrink: 0;
+}
+
+.cip-compact-trigger {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.cip-compact-trigger:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+[data-theme='dark'] .cip-compact-trigger .ch-glyph.is-invert,
+:root:not([data-theme='light']) .cip-compact-trigger .ch-glyph.is-invert {
+  filter: invert(1);
+}
+
+.cip-card {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 56px;
+  border-radius: 16px;
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  overflow: hidden;
+}
+
+.cip-card:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-color: var(--border);
+}
+
+.cip-trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.cip-trigger-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cip-trigger-copy strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.cip-trigger-copy span {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.cip-reset {
+  flex-shrink: 0;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+  border-radius: 12px;
+  color: var(--ink-muted);
+}
+
+.cip-reset:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.cip-reset svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cip-pop {
+  position: fixed;
+  z-index: 180;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 0;
+  background: var(--popout-glass-bg-fallback);
+  overflow: hidden;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .cip-pop {
+    background: var(--popout-glass-bg);
+    backdrop-filter: var(--popout-glass-blur);
+    -webkit-backdrop-filter: var(--popout-glass-blur);
+  }
+}
+
+.cip-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 6px;
+}
+
+.cip-tabs {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.cip-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+
+.cip-tab svg {
+  width: 13px;
+  height: 13px;
+}
+
+.cip-tab.is-active {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.cip-close {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--ink-muted);
+}
+
+.cip-close:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+
+.cip-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cip-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 10px 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.cip-search svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.cip-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.cip-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 10px 12px;
+  scrollbar-width: thin;
+}
+
+.cip-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.cip-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.cip-cell:hover,
+.cip-cell.is-active {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.cip-cell-img {
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+}
+
+.cip-cell img.emoji {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.cip-empty {
+  grid-column: 1 / -1;
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}

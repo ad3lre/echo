@@ -26,6 +26,11 @@ import { startDiscordPresenceRelay } from './presenceRelay.js';
 import { startUptimeMonitor } from './uptimeMonitor.js';
 import { sleep } from './util/rateLimitQueue.js';
 import { parseMinInteger } from './util/numberParsing.js';
+import {
+  isDiscordSessionStartLimitError,
+  waitForParsedSessionReset,
+  waitUntilSessionStartsAvailable,
+} from './discordGatewaySession.js';
 
 let warnedMissingWebhook = false;
 let lastPendingNotVisibleLogAt = 0;
@@ -379,7 +384,29 @@ async function runServeMode(token: string, flags: CliFlags): Promise<void> {
     }
   });
 
-  await client.login(token);
+  await loginWithSessionLimitRetry(client, token);
+}
+
+async function loginWithSessionLimitRetry(
+  client: Client,
+  token: string,
+): Promise<void> {
+  for (;;) {
+    await waitUntilSessionStartsAvailable({ token, shardsNeeded: 1 });
+    try {
+      await client.login(token);
+      return;
+    } catch (err) {
+      if (!isDiscordSessionStartLimitError(err)) throw err;
+      const waited = await waitForParsedSessionReset({ err });
+      if (!waited) {
+        console.warn(
+          '[serve] Discord session start limit hit without a parseable reset time; waiting 60s then retrying',
+        );
+        await sleep(60_000);
+      }
+    }
+  }
 }
 
 async function main(): Promise<void> {

@@ -108,7 +108,7 @@ private struct EchoHomeMessageRequestsPresentation: ViewModifier {
         }
       }
       .onChange(of: selectedChannelID) { _, _ in onConversationChange() }
-      .onChange(of: model.messageRequests.count) { _, count in
+      .onChange(of: model.visibleMessageRequestCount) { _, count in
         if count == 0 { isPresented = false }
       }
   }

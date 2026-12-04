@@ -54,7 +54,7 @@ export async function updateEchoMessageContent(
     prevalidated ??
     (await selectEchoMessageAuthorDeleted(pool, channelId, messageId));
   if (!row) return 'not_found';
-  if (row.deleted) return 'forbidden';
+  if (row.deleted) return 'not_found';
   if (
     row.authorId !== editorId &&
     !(await isEchoMessageAuthorOrLinkedTwin(pool, editorId, row.authorId))
@@ -104,8 +104,7 @@ export async function softDeleteEchoMessage(
   actorId: string,
 ): Promise<'ok' | 'not_found' | 'forbidden'> {
   const row = await selectEchoMessageAuthorDeleted(pool, channelId, messageId);
-  if (!row) return 'not_found';
-  if (row.deleted) return 'forbidden';
+  if (!row || row.deleted) return 'not_found';
   if (
     row.authorId !== actorId &&
     !(await isEchoMessageAuthorOrLinkedTwin(pool, actorId, row.authorId))
@@ -128,6 +127,6 @@ export async function softDeleteEchoMessage(
       return 'forbidden';
     }
   }
-  await softDeleteEchoMessageSql(pool, channelId, messageId);
-  return 'ok';
+  const deleted = await softDeleteEchoMessageSql(pool, channelId, messageId);
+  return deleted ? 'ok' : 'not_found';
 }

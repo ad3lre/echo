@@ -109,10 +109,11 @@ export async function postEchoWebhookJson(
   if (!secret) return null;
   const url = `${echoApiBaseUrl()}${path.startsWith('/') ? path : `/${path}`}`;
   const rawBody = JSON.stringify(body ?? {});
-  const headers = buildEchoWebhookHeaders(secret, rawBody);
+  const deliveryId = randomUUID();
 
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
+      const headers = buildEchoWebhookHeaders(secret, rawBody, { deliveryId });
       const res = await fetchEchoWebhook(url, {
         method: 'POST',
         headers,
@@ -120,9 +121,16 @@ export async function postEchoWebhookJson(
       });
       noteWebhookPostResult(relay, res.status);
       if (res.ok || res.status === 204) return res;
-      if (res.status === 429 && attempt < 3) {
+      if ((res.status === 429 || res.status >= 500) && attempt < 3) {
         await sleep(
-          parseRetryAfterMs(res.headers.get('retry-after'), 2_000, 500, 30_000),
+          res.status === 429
+            ? parseRetryAfterMs(
+                res.headers.get('retry-after'),
+                2_000,
+                500,
+                30_000,
+              )
+            : 400 * attempt,
         );
         continue;
       }

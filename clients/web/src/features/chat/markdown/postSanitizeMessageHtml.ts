@@ -60,6 +60,17 @@ export function postSanitizeMessageHtml(html: string): string {
           el.removeAttribute(name);
           continue;
         }
+        if (name === 'target') {
+          if (value === '_blank') {
+            const rel = (el.getAttribute('rel') ?? '')
+              .split(/\s+/)
+              .filter(Boolean);
+            if (!rel.includes('noopener')) rel.push('noopener');
+            if (!rel.includes('noreferrer')) rel.push('noreferrer');
+            el.setAttribute('rel', rel.join(' '));
+          }
+          continue;
+        }
         if (name !== 'href' && name !== 'src') continue;
         const compact = value.replace(/\s+/g, '').toLowerCase();
         if (

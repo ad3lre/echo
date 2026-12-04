@@ -1,0 +1,40 @@
+{
+  "name": "web-modern",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Echo Modern — React shell for chat-echo.com/modern",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && node scripts/verify-prod-purity.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4181 --strictPort",
+    "optimize-images": "bash scripts/optimize-images.sh",
+    "seed:echo": "tsx scripts/dump-echo-seed.mts",
+    "seed:discord-import": "tsx scripts/import-discord-export.mts",
+    "seed:echo-live": "tsx scripts/import-echo-live.mts"
+  },
+  "dependencies": {
+    "@tanstack/react-virtual": "^3.14.32",
+    "boring-avatars": "^1.11.2",
+    "dompurify": "^3.5.0",
+    "katex": "^0.19.1",
+    "livekit-client": "2.20.0",
+    "lucide-react": "^0.576.0",
+    "marked": "^18.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "socket.io-client": "^4.8.1",
+    "twemoji": "^14.0.2",
+    "unicode-emoji-json": "^0.9.0"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.0.5",
+    "@types/katex": "^0.16.8",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@types/twemoji": "^13.1.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}

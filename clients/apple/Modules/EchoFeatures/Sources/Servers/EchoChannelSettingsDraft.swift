@@ -107,7 +107,9 @@ struct EchoChannelSettingsDraft: Equatable {
       {
         patch.bitrateBps = useDefaultBitrate ? .clear : .set(bitrateKbps * 1000)
       }
-      if voiceE2ee != initial.voiceE2ee { patch.voiceE2eeEnabled = voiceE2ee }
+      if EchoVoiceE2eeFeatureFlags.guildVoiceE2eeEnabled, voiceE2ee != initial.voiceE2ee {
+        patch.voiceE2eeEnabled = voiceE2ee
+      }
     }
     return patch
   }

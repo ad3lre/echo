@@ -1,0 +1,260 @@
+/* Modern shell boot — brand-first loading gate before workspace is ready. */
+
+.shell-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg, #101218) 94%, #000);
+  color: var(--ink, #eef1f5);
+}
+
+.shell-boot-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.shell-boot-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(2px);
+  opacity: 0.55;
+  animation: shell-boot-orb 6.4s ease-in-out infinite;
+}
+
+.shell-boot-orb.is-a {
+  width: min(52vw, 420px);
+  height: min(52vw, 420px);
+  left: -8%;
+  top: -12%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent, #7c9deb) 34%, transparent),
+    transparent 68%
+  );
+}
+
+.shell-boot-orb.is-b {
+  width: min(48vw, 380px);
+  height: min(48vw, 380px);
+  right: -10%;
+  bottom: -14%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, #38bdf8 18%, transparent),
+    transparent 70%
+  );
+  animation-delay: -2.2s;
+}
+
+.shell-boot-ring {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(70vw, 520px);
+  height: min(70vw, 520px);
+  margin-left: calc(min(70vw, 520px) / -2);
+  margin-top: calc(min(70vw, 520px) / -2);
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent, #7c9deb) 18%, transparent);
+  opacity: 0.35;
+  animation: shell-boot-ring 5.2s ease-in-out infinite;
+}
+
+.shell-boot-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(320px, 100%);
+  padding: 28px 22px 24px;
+  text-align: center;
+  animation: shell-boot-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.shell-boot-mark-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
+}
+
+.shell-boot-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  object-fit: cover;
+  display: block;
+}
+
+.shell-boot-pulse {
+  position: absolute;
+  inset: -8px;
+  border-radius: 28px;
+  border: 1.5px solid
+    color-mix(in srgb, var(--accent, #7c9deb) 45%, transparent);
+  animation: shell-boot-pulse 1.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.shell-boot-brand {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 780;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.shell-boot-status {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(
+    --ink-secondary,
+    color-mix(in srgb, var(--ink, #eef1f5) 72%, transparent)
+  );
+}
+
+.shell-boot-detail {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(
+    --ink-muted,
+    color-mix(in srgb, var(--ink, #eef1f5) 55%, transparent)
+  );
+}
+
+.shell-boot-bar {
+  position: relative;
+  width: min(180px, 70%);
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink, #eef1f5) 10%, transparent);
+}
+
+.shell-boot-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent, #7c9deb) 88%, #fff);
+  animation: shell-boot-bar 1.15s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+.shell-boot-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent, #7c9deb);
+  color: var(--ink-on-accent, #fff);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shell-boot-retry:hover {
+  background: var(
+    --accent-hover,
+    color-mix(in srgb, var(--accent, #7c9deb) 86%, #000)
+  );
+}
+
+.shell-boot-retry svg {
+  width: 15px;
+  height: 15px;
+}
+
+html[data-theme='light'] .shell-boot,
+html[data-theme='sun'] .shell-boot {
+  background: color-mix(in srgb, var(--bg, #f3f5f8) 96%, #fff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-boot-orb,
+  .shell-boot-ring,
+  .shell-boot-pulse,
+  .shell-boot-bar-fill,
+  .shell-boot-card {
+    animation: none;
+  }
+
+  .shell-boot-bar-fill {
+    width: 58%;
+    left: 21%;
+  }
+}
+
+@keyframes shell-boot-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shell-boot-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes shell-boot-bar {
+  0% {
+    left: -42%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes shell-boot-orb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, 3%, 0) scale(1.06);
+  }
+}
+
+@keyframes shell-boot-ring {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.04);
+  }
+}

@@ -9,6 +9,7 @@
 # Dependencies
 /node_modules
 /clients/web/node_modules
+/clients/web-modern/node_modules
 /server/backend/node_modules
 /server/ops/scripts/node_modules
 /server/ops/scripts/node_modules
@@ -21,6 +22,7 @@
 # Desktop/Linux release bundles (build locally or attach to CI releases; GitLab rejects >100MiB blobs)
 /linux-dist/
 /clients/web/dist
+/clients/web-modern/dist
 /server/backend/dist
 /bot/dist
 /server/voice/dist

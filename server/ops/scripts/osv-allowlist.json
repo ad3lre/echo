@@ -1,4 +1,21 @@
 {
   "$schema-note": "Accepted OSV / GHSA ids that check-osv-sbom.mjs will ignore. Add an entry ONLY when a finding cannot be fixed yet. Each entry needs reason + expires (YYYY-MM-DD).",
-  "advisories": {}
+  "advisories": {
+    "GHSA-3v2p-hm54-8qcq": {
+      "expires": "2026-12-24",
+      "reason": "Transitive @opentelemetry/instrumentation-http@0.220.0 via auto-instrumentations; no Echo HTTP log path uses the vulnerable header redaction. Track OTEL bump; unblock media-cdn prod:serve hotfix."
+    },
+    "GHSA-mh32-jxcr-mh9f": {
+      "expires": "2026-12-24",
+      "reason": "Astro 7.3.8 marketing-only XSS in dynamic tag names; no user-controlled tag names in Echo marketing site. Await Astro patch."
+    },
+    "GHSA-r3h5-4585-7x3w": {
+      "expires": "2026-12-24",
+      "reason": "Astro 7.3.8 @astrojs/node image endpoint case-variant path read; Echo marketing preview does not expose that endpoint publicly. Await Astro patch."
+    },
+    "GHSA-474x-hrwr-fgx4": {
+      "expires": "2026-12-24",
+      "reason": "fast-xml-parser quadratic scan on unterminated stop-nodes; Echo does not parse untrusted XML with stop-nodes. Await upstream patch."
+    }
+  }
 }

@@ -1,0 +1,72 @@
+{
+  "tool": "echo-discord-export-bot",
+  "toolVersion": "1.0.0",
+  "exportStartedAt": "2026-05-01T16:55:47.457Z",
+  "exportCompletedAt": "2026-05-01T16:55:58.557Z",
+  "exportStatus": "ok",
+  "guildId": "1474893318419775539",
+  "guildName": "Echo | The Better Discord",
+  "memberCountExported": 53,
+  "flags": {
+    "outDir": "bot/exports",
+    "includeInvites": true,
+    "includeWebhooks": true,
+    "includeScheduledEvents": true,
+    "includeAutoMod": true,
+    "includeOverwritesJsonl": true,
+    "computeEffectivePermissions": false,
+    "effectiveMemberLimit": 20,
+    "effectiveChannelLimit": 30,
+    "stripVoiceBitrate": false,
+    "strict": false,
+    "serveBootstrap": false
+  },
+  "completeness": {
+    "botMemberResolved": true,
+    "echoCoreOk": true,
+    "checks": [
+      {
+        "id": "bot_member",
+        "ok": true
+      },
+      {
+        "id": "view_channel_or_admin",
+        "ok": true
+      },
+      {
+        "id": "member_list_non_empty_when_guild_has_members",
+        "ok": true
+      },
+      {
+        "id": "roles_non_empty",
+        "ok": true
+      }
+    ],
+    "warnings": [],
+    "counts": {
+      "roles": 12,
+      "parentChannels": 27,
+      "members": 53,
+      "overwriteRows": 16,
+      "webhookRows": 3
+    },
+    "guildMemberCount": 53,
+    "notes": [
+      "Member list REST export requires Server Members privileged intent in the Developer Portal."
+    ]
+  },
+  "phaseGuild": {
+    "scheduledEventsWritten": true,
+    "autoModWritten": true
+  },
+  "optional": {
+    "invitesWritten": true
+  },
+  "assetManifestSummary": {
+    "guildIcon": "assets/guild_icon.png",
+    "emojiFiles": 0,
+    "stickerFiles": 0,
+    "roleIconFiles": 0,
+    "assetErrors": 0
+  }
+}

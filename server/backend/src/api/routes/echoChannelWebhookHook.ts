@@ -7,6 +7,8 @@ import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import type { Server } from 'socket.io';
 import { getPgPool } from '../../db/pg';
+import { clientIpFromFastifyRequest } from '../../net/clientIp';
+import { httpRateLimitStoreOpts } from '../../services/httpRateLimitStore';
 import { sendError } from '../errors';
 import {
   executeEchoChannelWebhook,
@@ -15,21 +17,17 @@ import {
   translateSlackIncomingWebhookBody,
 } from '../../services/channelWebhooks/echoChannelWebhookExecute';
 import {
+  getEchoChannelWebhookById,
   getEchoChannelWebhookPublicByIdAndToken,
   updateEchoChannelWebhookByToken,
+  verifyEchoChannelWebhookToken,
 } from '../../domain/echoChannelWebhooksRepo';
 
 const MULTIPART_MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MULTIPART_MAX_FILES = 10;
 
 function decodeTokenParam(raw: string): string {
-  let plaintextToken = raw.trim();
-  try {
-    plaintextToken = decodeURIComponent(plaintextToken);
-  } catch {
-    /* keep trimmed raw */
-  }
-  return plaintextToken;
+  return raw.trim();
 }
 
 function isMultipartRequest(req: FastifyRequest): boolean {
@@ -133,11 +131,11 @@ export default async function echoChannelWebhookHookRoutes(
       max: 40,
       timeWindow: '1 minute',
       keyGenerator: (req: FastifyRequest) => {
-        const p = req.params as { webhookId?: string };
-        const wid = typeof p.webhookId === 'string' ? p.webhookId.trim() : '';
         const mp = isMultipartRequest(req) ? 'mp' : 'js';
-        return `echo-ch-wh:${mp}:${wid || '?'}:${req.ip}`;
+        return `echo-ch-wh:${mp}:${clientIpFromFastifyRequest(req)}`;
       },
+      addHeaders: { 'retry-after': true },
+      ...httpRateLimitStoreOpts('echo-rl-ch-wh-'),
     });
 
     const executePost = async (
@@ -153,7 +151,23 @@ export default async function echoChannelWebhookHookRoutes(
         return sendError(reply, 503, 'NOT_AVAILABLE', 'Database unavailable.');
       }
       const io = (fastify as { io?: Server }).io;
+      const webhookId = req.params.webhookId.trim();
       const plaintextToken = decodeTokenParam(req.params.token);
+      if (!webhookId) {
+        return sendError(reply, 404, 'NOT_FOUND', 'Not found.');
+      }
+
+      // Authenticate webhook BEFORE buffering multipart files into memory.
+      const preflightRow = await getEchoChannelWebhookById(pool, webhookId);
+      if (
+        !preflightRow ||
+        !verifyEchoChannelWebhookToken(plaintextToken, preflightRow.tokenHash)
+      ) {
+        if (!preflightRow) {
+          return sendError(reply, 404, 'NOT_FOUND', 'Not found.');
+        }
+        return sendError(reply, 401, 'UNAUTHORIZED', 'Invalid webhook token.');
+      }
 
       let merged: Record<string, unknown> | null = null;
       let multipartFiles:

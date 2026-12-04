@@ -241,11 +241,13 @@ struct EchoChannelSettingsOverviewPanel: View {
           .echoSettingsCard()
         }
       }
-      EchoSettingsToggleRow(
-        title: EchoCopy.string("End-to-end encryption"),
-        subtitle: EchoCopy.string(
-          "Voice media is encrypted so only participants can hear it. Takes effect for new sessions."),
-        isOn: $draft.voiceE2ee)
+      if EchoVoiceE2eeFeatureFlags.guildVoiceE2eeEnabled {
+        EchoSettingsToggleRow(
+          title: EchoCopy.string("End-to-end encryption"),
+          subtitle: EchoCopy.string(
+            "Voice media is encrypted so only participants can hear it. Takes effect for new sessions."),
+          isOn: $draft.voiceE2ee)
+      }
     }
   }
 }

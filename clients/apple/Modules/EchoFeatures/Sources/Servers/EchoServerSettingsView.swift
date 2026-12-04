@@ -198,6 +198,9 @@ struct EchoServerSettingsView: View {
     case .danger: return isOwner
     case .structure: return canStructure
     case .discord: return liveServer.isDiscordImported && canManage
+    case .tickets, .selfRoles:
+      // WIP surfaces — Settings → Advanced → Experimental Features.
+      return canManage && EchoExperimentalFeatures.isEnabled
     default: return canManage
     }
   }

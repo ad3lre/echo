@@ -50,9 +50,23 @@ self.addEventListener('push', (event) => {
   );
 });
 
+function normalizeSameOriginUrl(rawUrl) {
+  try {
+    const resolved = new URL(String(rawUrl || '/'), self.location.origin);
+    if (resolved.origin !== self.location.origin) {
+      return self.location.origin + '/';
+    }
+    return resolved.href;
+  } catch {
+    return self.location.origin + '/';
+  }
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/';
+  const url = normalizeSameOriginUrl(
+    (event.notification.data && event.notification.data.url) || '/',
+  );
   event.waitUntil(
     (async () => {
       const clients = await self.clients.matchAll({

@@ -266,6 +266,16 @@ struct EchoExploreView: View {
     #endif
   }
 
+  /// Web `w-[17.5rem]` featured strip — ~4 cards visible on desktop, swipe the rest.
+  private var featuredCardWidth: CGFloat {
+    #if os(macOS)
+      let usable = min(1144, max(shellChrome.layout.size.width - 56, 640))
+      return min(280, max(232, floor((usable - 36) / 4)))
+    #else
+      280
+    #endif
+  }
+
   private func featuredSection(_ model: EchoExploreModel) -> some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
@@ -273,19 +283,15 @@ struct EchoExploreView: View {
           .font(.system(size: 16, weight: .semibold, design: .rounded))
           .foregroundStyle(EchoTheme.Color.ink(0.94))
         Spacer()
-        #if os(iOS)
-          Text(EchoCopy.string("Swipe"))
-            .font(.system(size: 11, weight: .semibold, design: .rounded))
-            .foregroundStyle(EchoTheme.Color.ink(0.38))
-            .textCase(.uppercase)
-            .tracking(1.2)
-        #endif
+        Text(EchoCopy.string("Swipe"))
+          .font(.system(size: 11, weight: .semibold, design: .rounded))
+          .foregroundStyle(EchoTheme.Color.ink(0.38))
+          .textCase(.uppercase)
+          .tracking(1.2)
       }
 
-      #if os(macOS)
-        let columns = Array(
-          repeating: GridItem(.flexible(), spacing: 14), count: min(3, exploreColumnCount))
-        LazyVGrid(columns: columns, spacing: 14) {
+      ScrollView(.horizontal, showsIndicators: false) {
+        HStack(spacing: 12) {
           ForEach(model.featured) { listed in
             EchoExploreFeaturedCard(
               listed: listed,
@@ -298,36 +304,17 @@ struct EchoExploreView: View {
                 Task { await join(listed, model: model) }
               }
             )
+            .frame(width: featuredCardWidth)
+            // Keep the whole card (banner + footer) in the scroll hit region.
             .contentShape(Rectangle())
           }
         }
-      #else
-        ScrollView(.horizontal, showsIndicators: false) {
-          HStack(spacing: 12) {
-            ForEach(model.featured) { listed in
-              EchoExploreFeaturedCard(
-                listed: listed,
-                baseURL: baseURL,
-                accessToken: accessToken,
-                isJoined: listed.alreadyMember || model.joinedIDs.contains(listed.id),
-                isJoining: model.joiningIDs.contains(listed.id),
-                onJoin: {
-                  dismissSearchKeyboard()
-                  Task { await join(listed, model: model) }
-                }
-              )
-              .frame(width: 280)
-              // Keep the whole card (banner + footer) in the scroll hit region.
-              .contentShape(Rectangle())
-            }
-          }
-          // Trailing slack so the last card isn’t flush against the edge.
-          .padding(.trailing, 4)
-          .contentShape(Rectangle())
-        }
-        // Nested in the vertical Explore scroll — prefer horizontal pans here.
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-      #endif
+        // Trailing slack so the last card isn’t flush against the edge.
+        .padding(.trailing, 4)
+        .contentShape(Rectangle())
+      }
+      // Nested in the vertical Explore scroll — prefer horizontal pans here.
+      .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
   }
 
@@ -343,6 +330,7 @@ struct EchoExploreView: View {
       }
 
       HStack(spacing: 10) {
+        // Web `.explore-search` — icon lives inside the pill, not a naked TextField.
         HStack(spacing: 10) {
           Image(systemName: "magnifyingglass")
             .font(.system(size: 14, weight: .semibold))
@@ -357,10 +345,13 @@ struct EchoExploreView: View {
               }
             )
           )
-          .font(.system(size: 15, weight: .regular, design: .rounded))
+          .font(.system(size: 14, weight: .regular, design: .rounded))
           .focused($searchFocused)
           .textInputAutocapitalization(.never)
           .autocorrectionDisabled()
+          #if os(macOS)
+            .textFieldStyle(.plain)
+          #endif
           // While focused, a tap on the field dismisses — don’t keep rebinding the caret.
           .overlay {
             if searchFocused {
@@ -370,15 +361,17 @@ struct EchoExploreView: View {
             }
           }
         }
-        .padding(.horizontal, 2)
-        .frame(height: 36)
-        #if os(iOS)
-          .padding(.horizontal, 12)
-          .frame(height: 44)
-          .background(
-            EchoTheme.Color.ink(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-          )
-        #endif
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity)
+        .frame(height: 44)
+        .background(
+          EchoTheme.Color.ink(0.07),
+          in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+        )
+        .overlay {
+          RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .stroke(EchoTheme.Color.ink(0.08), lineWidth: 1)
+        }
 
         if !model.searchQuery.isEmpty || model.selectedTag != nil {
           Button(EchoCopy.string("Clear")) {
@@ -387,6 +380,12 @@ struct EchoExploreView: View {
           }
           .font(.system(size: 14, weight: .semibold, design: .rounded))
           .foregroundStyle(EchoTheme.Color.ink(0.62))
+          .padding(.horizontal, 14)
+          .frame(height: 44)
+          .background(
+            EchoTheme.Color.ink(0.05),
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+          )
         }
       }
 

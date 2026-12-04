@@ -98,6 +98,17 @@ public struct EchoRootView: View {
       Task { await EchoMediaCaches.clear() }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .echoDevelopmentProbe("root.content")
+    #if DEBUG
+      .onChange(of: model.isRestoringSession, initial: true) { _, restoring in
+        EchoDevelopmentDiagnostics.event(
+          "authentication.restore", values: ["restoring": restoring ? 1 : 0])
+      }
+      .onChange(of: model.activeSession != nil, initial: true) { _, authenticated in
+        EchoDevelopmentDiagnostics.event(
+          "authentication.session", values: ["authenticated": authenticated ? 1 : 0])
+      }
+    #endif
     // iPhone owns the full screen behind status / home indicator. macOS must
     // respect the title-bar safe area so profile banners aren’t clipped.
     #if os(iOS)

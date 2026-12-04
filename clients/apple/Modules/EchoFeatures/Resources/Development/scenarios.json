@@ -1,0 +1,34 @@
+[
+  {
+    "id": "welcome",
+    "kind": "welcome",
+    "title": "Welcome",
+    "description": "Real welcome surface without session restoration or backend access."
+  },
+  {
+    "id": "error",
+    "kind": "error",
+    "title": "Recoverable error",
+    "description": "Real error surface; retry emits a diagnostic event."
+  },
+  {
+    "id": "markdown",
+    "kind": "markdown",
+    "title": "Markdown",
+    "description": "Real markdown renderer with fixed formatting fixtures.",
+    "rows": 1
+  },
+  {
+    "id": "markdown-long",
+    "kind": "markdown",
+    "title": "Long markdown list",
+    "description": "200 stable rows for layout, accessibility and profiling comparisons.",
+    "rows": 200
+  },
+  {
+    "id": "controls",
+    "kind": "controls",
+    "title": "Controls and loading",
+    "description": "Deterministic local state changes and a loading indicator."
+  }
+]

@@ -12,7 +12,10 @@ import {
   ingestDiscordBridgeMessage,
   updateDiscordBridgeMessage,
 } from '../../services/discordBridge/discordBridgeInbound';
-import { consumeWebhookDeliveryOnce } from '../../services/webhookReplayGuard';
+import {
+  consumeWebhookDeliveryOnce,
+  releaseWebhookDelivery,
+} from '../../services/webhookReplayGuard';
 import { sendError } from '../errors';
 import {
   discordBotSignedWebhookPlugin,
@@ -82,6 +85,9 @@ export default async function discordBridgeHookRoutes(
       if (!requireBotWebhookPostSignature(req, reply, secret)) return;
       const deliveryId = requireWebhookDeliveryId(req, reply);
       if (!deliveryId) return;
+      const pool = getPgPool();
+      if (!pool)
+        return sendError(reply, 503, 'NOT_AVAILABLE', 'Database unavailable.');
       const firstDelivery = await consumeWebhookDeliveryOnce(
         'discord-bridge-inbound',
         deliveryId,
@@ -95,9 +101,6 @@ export default async function discordBridgeHookRoutes(
           'Webhook delivery already processed',
         );
       }
-      const pool = getPgPool();
-      if (!pool)
-        return sendError(reply, 503, 'NOT_AVAILABLE', 'Database unavailable.');
       const b = req.body && typeof req.body === 'object' ? req.body : {};
       const event = parseBridgeEvent(b);
       const payload = parseInboundPayload(b);
@@ -186,6 +189,7 @@ export default async function discordBridgeHookRoutes(
           return sendError(reply, 403, 'FORBIDDEN', res.reason);
         }
         if (res.statusCode === 500) {
+          await releaseWebhookDelivery('discord-bridge-inbound', deliveryId);
           return sendError(reply, 500, 'PERSIST_FAILED', res.reason);
         }
         if (res.reason === 'duplicate' || res.reason === 'webhook_loop_skip') {

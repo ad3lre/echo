@@ -1,0 +1,256 @@
+/* Soft self-profile popout (Echo SelfProfilePopout → light shell).
+   No box-shadow / text-shadow / drop-shadow in light mode. */
+
+.self-pop-root {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+
+.self-pop {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  overflow: auto;
+  animation: self-pop-enter 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: bottom left;
+}
+
+.self-pop-identity,
+.self-pop-panel {
+  border-radius: 20px;
+  background: var(--surface-glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+}
+
+.self-pop-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.self-pop-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.self-pop-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.self-pop-gear-header {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.self-pop-identity-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.self-pop-name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.self-pop-presence {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.self-pop-panel {
+  padding: 12px;
+}
+
+.self-pop-label {
+  margin: 0 0 8px;
+  padding-left: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.self-pop-status-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 4px 4px 2px;
+}
+
+.self-pop-quote {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--ink-placeholder);
+}
+
+.self-pop-status-text,
+.self-pop-status-input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.self-pop-status-text {
+  min-height: 1.45em;
+  cursor: text;
+  color: var(--ink);
+}
+
+.self-pop-status-text.is-empty {
+  color: var(--ink-faint);
+}
+
+.self-pop-status-input {
+  display: block;
+  resize: none;
+  padding: 0;
+  min-height: 1.45em;
+  max-height: 120px;
+}
+
+.self-pop-status-input::placeholder {
+  color: var(--ink-placeholder);
+}
+
+.self-pop-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.self-pop-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 14px;
+  text-align: left;
+  color: var(--ink);
+  transition: background-color 140ms ease;
+}
+
+.self-pop-option:hover {
+  background: var(--chip);
+}
+
+.self-pop-option.is-active {
+  background: var(--accent-soft);
+}
+
+.self-pop-option-glyph {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.self-pop-option-glyph .sp-status-dot {
+  position: static;
+  right: auto;
+  bottom: auto;
+}
+
+.self-pop-option-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.self-pop-option-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.self-pop-option-desc {
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.self-pop-check {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.self-pop-gear {
+  width: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--ink-faint);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.self-pop-gear:hover {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.self-pop-gear-icon {
+  width: 17px;
+  height: 17px;
+}
+
+@keyframes self-pop-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .self-pop {
+    animation: none;
+  }
+
+  .self-pop-option {
+    transition: none;
+  }
+}

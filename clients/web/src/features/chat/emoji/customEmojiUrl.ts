@@ -12,7 +12,7 @@ import {
 import { API_BASE } from '@/config';
 
 /** Inline raster data URLs from Discord export import (see backend `assetPathToDataUrl`). */
-const MAX_CUSTOM_EMOJI_DATA_URL_CHARS = 26_000_000;
+const MAX_CUSTOM_EMOJI_DATA_URL_CHARS = 512_000;
 
 /**
  * Allow only raster `data:image/...;base64,...` URLs. SVG and other schemes are rejected

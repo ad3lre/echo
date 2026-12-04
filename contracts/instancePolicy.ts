@@ -164,6 +164,13 @@ export type InstancePolicy = {
   regions: InstancePolicyRegions;
 };
 
+/** Runtime feature flags merged into the public instance-policy payload. */
+export type InstancePolicyPublicFeatures = {
+  dmVoiceE2eeEnabled: boolean;
+  guildVoiceE2eeEnabled: boolean;
+  e2eeDevicesEnabled: boolean;
+};
+
 export type InstancePolicyPublic = {
   general: Pick<
     InstancePolicyGeneral,
@@ -177,6 +184,8 @@ export type InstancePolicyPublic = {
     turnstileSiteKey: string;
   };
   regions: InstancePolicyRegions;
+  /** Present on live API responses; omitted from pure policy transforms in tests. */
+  features?: InstancePolicyPublicFeatures;
 };
 
 export const DEFAULT_INSTANCE_POLICY: InstancePolicy = {

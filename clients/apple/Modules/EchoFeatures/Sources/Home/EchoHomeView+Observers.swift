@@ -157,7 +157,9 @@ extension EchoHomeView {
     dismissHomeSearchKeyboard()
     showingFriends = false
     showingInbox = false
-    revealNotesBesideProfileEdit()
+    #if os(iOS)
+      revealNotesBesideProfileEdit()
+    #endif
     withAnimation(.easeInOut(duration: 0.22)) {
       showingProfileEdit = true
     }
@@ -167,10 +169,12 @@ extension EchoHomeView {
     withAnimation(.easeInOut(duration: 0.22)) {
       showingProfileEdit = false
     }
-    if let previous = conversationBeforeProfileEdit {
-      selectedConversation = previous
-    }
-    conversationBeforeProfileEdit = nil
+    #if os(iOS)
+      if let previous = conversationBeforeProfileEdit {
+        selectedConversation = previous
+      }
+      conversationBeforeProfileEdit = nil
+    #endif
     Task { await homeModel?.reload() }
   }
 

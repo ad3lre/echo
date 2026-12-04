@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Echo</title>
+    <meta name="theme-color" content="#000000" />
+    <script>
+      (() => {
+        try {
+          const root = document.documentElement;
+          const raw = localStorage.getItem('echo-modern-theme');
+          const syncRaw = localStorage.getItem('echo-modern-theme-sync');
+          const syncOn =
+            syncRaw === '1' ||
+            syncRaw === 'true' ||
+            (raw == null && syncRaw == null);
+          const systemLight =
+            typeof matchMedia === 'function' &&
+            matchMedia('(prefers-color-scheme: light)').matches;
+          let pref;
+          if (raw == null) {
+            pref = systemLight ? 'Light' : 'Dark';
+          } else if (raw === 'Light' || raw === 'light') pref = 'Light';
+          else if (raw === 'Sunny' || raw === 'sunny') pref = 'Sunny';
+          else if (raw === 'Dark' || raw === 'dark') pref = 'Dark';
+          else if (raw === 'Amoled' || raw === 'amoled') pref = 'Amoled';
+          else pref = systemLight ? 'Light' : 'Dark';
+
+          if (syncOn) {
+            if (systemLight) pref = pref === 'Sunny' ? 'Sunny' : 'Light';
+            else pref = pref === 'Amoled' ? 'Amoled' : 'Dark';
+          }
+
+          const light = pref === 'Light' || pref === 'Sunny';
+          root.dataset.theme = light ? 'light' : 'dark';
+          if (pref === 'Sunny') root.dataset.echoLightVariant = 'sunny';
+          else delete root.dataset.echoLightVariant;
+          if (pref === 'Amoled') root.dataset.echoDarkVariant = 'amoled';
+          else delete root.dataset.echoDarkVariant;
+          const color =
+            pref === 'Sunny'
+              ? '#ffe9b0'
+              : pref === 'Light'
+                ? '#f3f5f8'
+                : pref === 'Dark'
+                  ? '#101218'
+                  : '#000000';
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', color);
+
+          const densityRaw = localStorage.getItem('echo-modern-density');
+          const density =
+            densityRaw === 'Compact' || densityRaw === 'compact'
+              ? 'compact'
+              : densityRaw === 'Spacious' || densityRaw === 'spacious'
+                ? 'spacious'
+                : null;
+          if (density) root.dataset.echoDensity = density;
+          else delete root.dataset.echoDensity;
+        } catch {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <!-- Pre-hydration boot splash; React BootLoadingScreen replaces this. -->
+      <div
+        id="echo-boot-splash"
+        style="
+          position: fixed;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          background: #101218;
+          color: #eef1f5;
+          font-family:
+            ui-sans-serif,
+            system-ui,
+            -apple-system,
+            Segoe UI,
+            sans-serif;
+        "
+        role="status"
+        aria-live="polite"
+        aria-label="Loading Echo"
+      >
+        <div style="text-align: center">
+          <div
+            style="
+              width: 56px;
+              height: 56px;
+              margin: 0 auto 14px;
+              border-radius: 18px;
+              background: color-mix(in srgb, #7c9deb 28%, #1a2030);
+              outline: 1px solid color-mix(in srgb, #7c9deb 35%, transparent);
+            "
+          ></div>
+          <div
+            style="
+              font-size: 1.45rem;
+              font-weight: 750;
+              letter-spacing: -0.04em;
+            "
+          >
+            Echo
+          </div>
+          <div style="margin-top: 8px; font-size: 0.92rem; opacity: 0.72">
+            Starting Echo…
+          </div>
+        </div>
+      </div>
+      <script>
+        (() => {
+          try {
+            const light = document.documentElement.dataset.theme === 'light';
+            const splash = document.getElementById('echo-boot-splash');
+            if (!splash) return;
+            splash.style.background = light ? '#f3f5f8' : '#101218';
+            splash.style.color = light ? '#12141a' : '#eef1f5';
+          } catch {}
+        })();
+      </script>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

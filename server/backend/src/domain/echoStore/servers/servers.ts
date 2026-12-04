@@ -190,8 +190,8 @@ export async function createEchoServer(
         ],
       );
       await assignMembersRoleToMember(client, serverId, ownerId);
-      invalidateEchoPermissionCacheForUser(serverId, ownerId);
       await client.query(`COMMIT`);
+      invalidateEchoPermissionCacheForUser(serverId, ownerId);
     } catch (e) {
       await client.query(`ROLLBACK`);
       throw e;
@@ -275,6 +275,9 @@ export function listEchoDirectoryServers(
   const now = Date.now();
   const hit = echoDirectoryCache.get(limit);
   if (hit && hit.expiresAt > now) return hit.promise;
+  for (const [k, v] of echoDirectoryCache.entries()) {
+    if (v.expiresAt <= now) echoDirectoryCache.delete(k);
+  }
   const promise = computeEchoDirectoryServers(pool, limit).catch((e) => {
     // Don't cache failures: drop the entry so the next call retries against the DB.
     if (echoDirectoryCache.get(limit)?.promise === promise) {
@@ -932,10 +935,21 @@ export async function updateEchoServerPreferences(
   }
   if (updates.length === 0) return 'invalid_body';
   params.push(serverId);
-  await pool.query(
-    `UPDATE echo_servers SET ${updates.join(', ')} WHERE id = $${idx}`,
-    params,
-  );
+  try {
+    await pool.query(
+      `UPDATE echo_servers SET ${updates.join(', ')} WHERE id = $${idx}`,
+      params,
+    );
+  } catch (err) {
+    if (
+      typeof err === 'object' &&
+      err !== null &&
+      (err as { code?: string }).code === '23505'
+    ) {
+      return 'vanity_taken';
+    }
+    throw err;
+  }
   return 'ok';
 }
 
@@ -1173,6 +1187,7 @@ export async function joinEchoServerFromInvite(
       }
       await addEchoServerMember(client, serverId, userId);
       await client.query(`COMMIT`);
+      invalidateEchoPermissionCacheForUser(serverId, userId);
     } catch (e) {
       await client.query(`ROLLBACK`);
       throw e;
@@ -1276,6 +1291,7 @@ export async function joinEchoServerFromDirectory(
       }
       await addEchoServerMember(client, serverId, userId);
       await client.query(`COMMIT`);
+      invalidateEchoPermissionCacheForUser(serverId, userId);
     } catch (e) {
       await client.query(`ROLLBACK`);
       throw e;

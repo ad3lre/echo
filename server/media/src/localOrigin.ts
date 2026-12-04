@@ -1,4 +1,4 @@
-import { createReadStream } from 'node:fs';
+import { createReadStream, realpathSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -9,9 +9,19 @@ import { guessContentTypeFromStorageKey } from './s3Origin';
 type ParsedRange = { start: number; end: number };
 
 function assertUnderRoot(abs: string, root: string): boolean {
-  const normRoot = path.normalize(root + path.sep);
-  const normAbs = path.normalize(abs);
-  return normAbs.startsWith(normRoot);
+  const rel = path.relative(path.resolve(root), path.resolve(abs));
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return false;
+  try {
+    const realRoot = realpathSync(root);
+    const realAbs = realpathSync(abs);
+    const realRel = path.relative(realRoot, realAbs);
+    if (!realRel || realRel.startsWith('..') || path.isAbsolute(realRel)) {
+      return false;
+    }
+  } catch {
+    /* File or root may not exist yet at resolve time; lexical check passed */
+  }
+  return true;
 }
 
 export function resolveLocalUploadFilePath(storageKey: string): string | null {
@@ -30,6 +40,8 @@ function parseRangeHeader(
 ): ParsedRange | null | 'unsatisfiable' {
   if (!raw || !raw.startsWith('bytes=')) return null;
   const spec = raw.slice('bytes='.length).trim();
+  if (spec.includes(',')) return 'unsatisfiable';
+  if (size <= 0) return 'unsatisfiable';
   const [startStr, endStr] = spec.split('-');
   if (startStr === undefined) return null;
   if (startStr === '' && endStr) {

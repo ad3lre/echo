@@ -46,6 +46,22 @@ export function sanitizeWebhookEmbeds(
   if (!embeds?.length) return embeds;
   return embeds.map((embed) => {
     const next = { ...embed } as LooseEmbed;
+    if (next.title !== undefined && typeof next.title === 'string') {
+      next.title = next.title.slice(0, 256);
+    }
+    if (
+      next.description !== undefined &&
+      typeof next.description === 'string'
+    ) {
+      next.description = next.description.slice(0, 4096);
+    }
+    if (Array.isArray(next.fields)) {
+      next.fields = next.fields.slice(0, 25).map((f) => ({
+        ...f,
+        name: typeof f.name === 'string' ? f.name.slice(0, 256) : '',
+        value: typeof f.value === 'string' ? f.value.slice(0, 1024) : '',
+      }));
+    }
     if (next.image?.url) {
       const safe = sanitizeEmbedMediaUrl(next.image.url);
       if (!safe) delete next.image;

@@ -73,7 +73,9 @@ export async function openExternal(
 
 /** Navigate to the IdP in this browser so HttpOnly session cookies stay in one jar. */
 export function startOAuthFlow(authorizeUrl: string): void {
-  window.location.assign(authorizeUrl);
+  const safe = normalizeExternalUrlForOpen(authorizeUrl);
+  if (!safe) return;
+  window.location.assign(safe);
 }
 
 // --- Former Tauri shell APIs (no-ops for web) ---

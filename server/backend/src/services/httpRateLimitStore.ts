@@ -24,6 +24,9 @@ export function getHttpRateLimitRedis(): Redis | null {
     maxRetriesPerRequest: 1,
     enableOfflineQueue: false,
   });
+  client.on('error', () => {
+    /* Prevent unhandled 'error' event crashes on Redis blips */
+  });
   return client;
 }
 

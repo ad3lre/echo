@@ -86,12 +86,17 @@ final class EchoGuildActivityController {
   // MARK: Surface
 
   func togglePicker() {
+    guard EchoExperimentalVcActivities.isEnabled else { return }
     if surface == .picker { close() } else { openPicker() }
   }
 
-  func openPicker() { move(to: .picker) }
+  func openPicker() {
+    guard EchoExperimentalVcActivities.isEnabled else { return }
+    move(to: .picker)
+  }
 
   func open(_ activity: EchoVcActivity) {
+    guard EchoExperimentalVcActivities.isEnabled else { return }
     if activity == .youtube {
       guard youtubeEnabled else { return }
       move(to: .youtube)

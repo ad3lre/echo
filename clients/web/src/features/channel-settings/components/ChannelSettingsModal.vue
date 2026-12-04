@@ -11,6 +11,7 @@ import type {
   EchoChannelType,
 } from '@shared/types';
 import { CHANNEL_WEBHOOKS_ENABLED } from '@shared/integrationKillSwitches';
+import { isGuildVoiceE2eeFeatureEnabled } from '@/features/voice/voiceE2eeFeatureFlags';
 import { useFocusTrap } from '@/features/layout/useFocusTrap';
 import EchoDropdown from '@/components/EchoDropdown.vue';
 import ChannelIconPickerPopover from '@/features/channel-settings/ChannelIconPickerPopover.vue';
@@ -154,6 +155,9 @@ const userLimit = ref(0);
 const nsfw = ref(false);
 const voiceDefaultBitrate = ref(true);
 const voiceE2eeEnabled = ref(false);
+const guildVoiceE2eeUiEnabled = computed(() =>
+  isGuildVoiceE2eeFeatureEnabled(),
+);
 const bitrateSliderKbps = ref(64);
 const channelPermissions = ref<ChannelPermissionsState>({
   syncWithCategory: true,
@@ -612,6 +616,7 @@ const channelDirty = computed(() => {
       : null;
   if ((currentBps ?? null) !== (snap.bitrateBps ?? null)) return true;
   if (
+    guildVoiceE2eeUiEnabled.value &&
     (channelType.value === 'voice' || channelType.value === 'stage') &&
     (voiceE2eeEnabled.value === true) !== (snap.voiceE2eeEnabled === true)
   )
@@ -700,7 +705,8 @@ function save() {
           ? null
           : kb * 1000
         : undefined,
-    ...(channelType.value === 'voice' || channelType.value === 'stage'
+    ...(guildVoiceE2eeUiEnabled.value &&
+    (channelType.value === 'voice' || channelType.value === 'stage')
       ? { voiceE2eeEnabled: voiceE2eeEnabled.value === true }
       : {}),
     channelPermissions: {
@@ -1245,7 +1251,10 @@ async function confirmDeleteChannel() {
                   </div>
 
                   <div
-                    v-if="channelType === 'voice' || channelType === 'stage'"
+                    v-if="
+                      guildVoiceE2eeUiEnabled &&
+                      (channelType === 'voice' || channelType === 'stage')
+                    "
                     class="server-toggle-row w-full min-w-0 items-center !py-3.5"
                   >
                     <div

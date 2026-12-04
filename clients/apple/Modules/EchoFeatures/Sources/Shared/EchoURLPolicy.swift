@@ -72,12 +72,26 @@ enum EchoURLPolicy {
       return false
     }
 
-    // IPv6 unique-local (fc00::/7) and link-local (fe80::/10).
-    if host.hasPrefix("fc") || host.hasPrefix("fd") { return true }
-    if host.hasPrefix("fe8") || host.hasPrefix("fe9") || host.hasPrefix("fea")
-      || host.hasPrefix("feb")
-    {
-      return true
+    // IPv6 unique-local (fc00::/7) and link-local (fe80::/10) and IPv4-mapped IPv6 (::ffff:...).
+    if host.contains(":") {
+      if host.hasPrefix("::ffff:") {
+        let tail = String(host.dropFirst("::ffff:".count))
+        if let ipv4 = ipv4Octets(tail) {
+          let a = ipv4[0]
+          let b = ipv4[1]
+          if a == 10 || a == 127 || (a == 169 && b == 254) || (a == 172 && (16...31).contains(b))
+            || (a == 192 && b == 168) || (a == 100 && (64...127).contains(b))
+          {
+            return true
+          }
+        }
+      }
+      if host.hasPrefix("fc") || host.hasPrefix("fd") { return true }
+      if host.hasPrefix("fe8") || host.hasPrefix("fe9") || host.hasPrefix("fea")
+        || host.hasPrefix("feb")
+      {
+        return true
+      }
     }
     return false
   }

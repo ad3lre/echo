@@ -1834,11 +1834,12 @@ export async function softDeleteEchoMessageSql(
   pool: pg.Pool,
   channelId: string,
   messageId: string,
-): Promise<void> {
-  await pool.query(
-    `UPDATE echo_messages SET deleted_at = NOW() WHERE id = $1 AND channel_id = $2`,
+): Promise<boolean> {
+  const r = await pool.query(
+    `UPDATE echo_messages SET deleted_at = NOW() WHERE id = $1 AND channel_id = $2 AND deleted_at IS NULL`,
     [messageId, channelId],
   );
+  return (r.rowCount ?? 0) > 0;
 }
 
 export async function getEchoMessageCreatedAtById(

@@ -69,8 +69,11 @@ async function postDiscordBridgeWebhook(
   url: string,
   body: Record<string, unknown>,
 ): Promise<Response> {
-  return fetch(`${url}?wait=true`, {
+  const target = new URL(url);
+  target.searchParams.set('wait', 'true');
+  return fetch(target.toString(), {
     method: 'POST',
+    redirect: 'manual',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),

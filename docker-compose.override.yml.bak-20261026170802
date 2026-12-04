@@ -1,0 +1,13 @@
+volumes:
+  echo_pgdata:
+    external: true
+    name: echo_echo_pgdata
+
+# Host stub resolver (127.0.0.53) is unreachable from containers; pin real DNS so
+# LiveKit STUN lookup works after reboot / compose recreate.
+services:
+  livekit:
+    dns:
+      - 212.227.123.16
+      - 212.227.123.17
+      - 8.8.8.8

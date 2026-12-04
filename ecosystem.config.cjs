@@ -65,6 +65,18 @@ function resolveBunBin() {
 const bunBin = resolveBunBin();
 const bunPathPrefix = bunBin ? `${path.dirname(bunBin)}:` : '';
 
+/**
+ * PM2 only counts crashes toward max_restarts when uptime < min_uptime.
+ * Default min_uptime (~1s) meant Discord login failures never tripped the cap
+ * (unstable_restarts stayed 0 while restart_time climbed into the thousands).
+ */
+const defaultRestartPolicy = {
+  restart_delay: 5_000,
+  max_restarts: 10,
+  min_uptime: 60_000,
+  exp_backoff_restart_delay: 2_000,
+};
+
 function bunApp(opts) {
   const base = {
     interpreter: bunBin || 'bun',
@@ -72,9 +84,13 @@ function bunApp(opts) {
       ...(opts.env || {}),
       PATH: `${bunPathPrefix}${process.env.PATH || ''}`,
     },
-    restart_delay: opts.restart_delay ?? 3000,
+    restart_delay: opts.restart_delay ?? defaultRestartPolicy.restart_delay,
+    max_restarts: opts.max_restarts ?? defaultRestartPolicy.max_restarts,
+    min_uptime: opts.min_uptime ?? defaultRestartPolicy.min_uptime,
+    exp_backoff_restart_delay:
+      opts.exp_backoff_restart_delay ??
+      defaultRestartPolicy.exp_backoff_restart_delay,
   };
-  if (opts.max_restarts != null) base.max_restarts = opts.max_restarts;
   if (opts.env_file) base.env_file = opts.env_file;
   return {
     name: opts.name,
@@ -96,9 +112,13 @@ function bunCli(opts) {
       ...(opts.env || {}),
       PATH: `${bunPathPrefix}${process.env.PATH || ''}`,
     },
-    restart_delay: opts.restart_delay ?? 3000,
+    restart_delay: opts.restart_delay ?? defaultRestartPolicy.restart_delay,
+    max_restarts: opts.max_restarts ?? defaultRestartPolicy.max_restarts,
+    min_uptime: opts.min_uptime ?? defaultRestartPolicy.min_uptime,
+    exp_backoff_restart_delay:
+      opts.exp_backoff_restart_delay ??
+      defaultRestartPolicy.exp_backoff_restart_delay,
   };
-  if (opts.max_restarts != null) base.max_restarts = opts.max_restarts;
   if (opts.env_file) base.env_file = opts.env_file;
   return {
     name: opts.name,
@@ -108,10 +128,18 @@ function bunCli(opts) {
 
 module.exports = {
   apps: [
-    bunApp({
+    bunCli({
       name: 'echo-backend',
-      script: 'dist/server/backend/src/index.js',
-      cwd: './server/backend',
+      // Claim :3000 before start so a PM2-orphan bun cannot keep the port forever.
+      args: [
+        path.join(repoRoot, 'server/ops/scripts/pm2-claim-and-run.mjs'),
+        '--port',
+        '3000',
+        '--',
+        bunBin || 'bun',
+        'dist/server/backend/src/index.js',
+      ],
+      cwd: path.join(repoRoot, 'server/backend'),
       env_file: pm2EnvFile,
       env: {
         NODE_ENV: 'production',
@@ -121,6 +149,8 @@ module.exports = {
         ...wtLocalUploadEnv,
       },
       max_restarts: 10,
+      min_uptime: 60_000,
+      exp_backoff_restart_delay: 2_000,
     }),
     bunApp({
       name: 'echo-video-hls-worker',
@@ -136,12 +166,27 @@ module.exports = {
     }),
     bunCli({
       name: 'echo-web',
-      args: 'x vite preview --host --port 4173 --strictPort',
-      cwd: './clients/web',
+      args: [
+        path.join(repoRoot, 'server/ops/scripts/pm2-claim-and-run.mjs'),
+        '--port',
+        '4173',
+        '--',
+        bunBin || 'bun',
+        'x',
+        'vite',
+        'preview',
+        '--host',
+        '--port',
+        '4173',
+        '--strictPort',
+      ],
+      cwd: path.join(repoRoot, 'clients/web'),
       env: {
         NODE_ENV: 'production',
       },
       max_restarts: 10,
+      min_uptime: 60_000,
+      exp_backoff_restart_delay: 2_000,
     }),
     bunCli({
       name: 'echo-marketing',
@@ -182,7 +227,11 @@ module.exports = {
         NODE_ENV: 'production',
         ...fileEnv,
       },
-      max_restarts: 10,
+      // Stay down after a burst of bad starts; bot itself waits out Discord session limits.
+      restart_delay: 15_000,
+      max_restarts: 5,
+      min_uptime: 120_000,
+      exp_backoff_restart_delay: 5_000,
     }),
     {
       name: 'echo-watchdog',

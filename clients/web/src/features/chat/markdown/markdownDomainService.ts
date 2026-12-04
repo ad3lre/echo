@@ -55,7 +55,8 @@ export const MarkdownDomainService = {
         (mention) =>
           mention.kind === 'user' &&
           (mention.userId === userId ||
-            mention.label.toLowerCase() === username.toLowerCase()),
+            (!mention.userId &&
+              mention.label.toLowerCase() === username.toLowerCase())),
       )
     ) {
       return true;

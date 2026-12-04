@@ -8,6 +8,10 @@ import Testing
 struct EchoWatchTogetherHostTests {
   private final class Sink { var messages: [[String: Any]] = [] }
 
+  init() {
+    EchoExperimentalVcActivities.testingOverride = true
+  }
+
   private actor FakeService: EchoWatchTogetherServing {
     var claimError: Error?
     var released: [String] = []
@@ -204,6 +208,7 @@ struct EchoWatchTogetherHostTests {
   }
 
   @Test func controllerOpensAndClosesTheHostLobby() async {
+    EchoExperimentalVcActivities.testingOverride = true
     let sink = Sink()
     let controller = EchoGuildActivityController(
       userID: "u1", watchTogetherService: FakeService(),

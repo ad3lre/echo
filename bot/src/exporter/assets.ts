@@ -12,6 +12,8 @@ function extFromContentType(ct: string | null): string {
   return 'bin';
 }
 
+const MAX_ASSET_BYTES = 25 * 1024 * 1024;
+
 async function downloadOnce(
   url: string,
 ): Promise<
@@ -21,7 +23,15 @@ async function downloadOnce(
     const res = await fetchWithRetry(url, undefined);
     if (!res.ok)
       return { ok: false, detail: `${res.status} ${res.statusText}` };
+    const lenHeader = Number(res.headers.get('content-length') ?? '0');
+    if (Number.isFinite(lenHeader) && lenHeader > MAX_ASSET_BYTES) {
+      await res.body?.cancel();
+      return { ok: false, detail: 'Asset exceeds maximum allowed size' };
+    }
     const buffer = Buffer.from(await res.arrayBuffer());
+    if (buffer.byteLength > MAX_ASSET_BYTES) {
+      return { ok: false, detail: 'Asset exceeds maximum allowed size' };
+    }
     const ext = extFromContentType(res.headers.get('content-type'));
     return { ok: true, buffer, ext };
   } catch (e) {

@@ -95,8 +95,10 @@ extension EchoServerChannelsView {
 
   /// Ticket thread chrome: member intake (panel channel) + staff / author controls (ticket channel).
   /// Each card hides itself unless the open channel matches, so both can stay mounted.
+  /// Gated by Settings → Advanced → Experimental features (same as server-settings Tickets).
   func ticketAccessory(_ launch: EchoGuildChatLaunch, onExit: (() -> Void)?) -> AnyView {
-    AnyView(
+    guard EchoExperimentalFeatures.isEnabled else { return AnyView(EmptyView()) }
+    return AnyView(
       VStack(spacing: 0) {
         ticketPanelCard(launch)
         EchoTicketControlsCard(
@@ -156,16 +158,33 @@ extension EchoServerChannelsView {
     let inVoice = voiceSession?.joinedChannelID == channel.id
     let isLastVisited = !isActive && lastVisitedChannelID == channel.id
 
+    // Web channel rows use ~14px type / 16px icons; phone keeps the larger touch targets.
+    #if os(macOS)
+      let rowIconSize: CGFloat = 16
+      let rowNameSize: CGFloat = 14
+      let rowMinHeight: CGFloat = 34
+      let rowVPad: CGFloat = 5
+      let rowSpacing: CGFloat = 8
+      let unreadPillH: CGFloat = mention ? 14 : 5
+    #else
+      let rowIconSize: CGFloat = 22
+      let rowNameSize: CGFloat = 17
+      let rowMinHeight: CGFloat = 42
+      let rowVPad: CGFloat = 9
+      let rowSpacing: CGFloat = 10
+      let unreadPillH: CGFloat = mention ? 18 : 6
+    #endif
+
     return Button {
       openGuildChannelFromMenu(channel)
     } label: {
-      HStack(spacing: 10) {
+      HStack(spacing: rowSpacing) {
         ZStack {
           if unread {
             // Web `.channel-row--has-unread::before` gutter pill.
             Capsule(style: .continuous)
               .fill(mention ? EchoTheme.Color.mentionPing : unreadMutedDot)
-              .frame(width: 6, height: mention ? 18 : 6)
+              .frame(width: 6, height: unreadPillH)
               .shadow(
                 color: (mention
                   ? EchoTheme.Color.mentionPing
@@ -180,14 +199,14 @@ extension EchoServerChannelsView {
         .frame(width: 10)
 
         EchoChannelIcon(
-          channel: channel, baseURL: baseURL, accessToken: accessToken, size: 22
+          channel: channel, baseURL: baseURL, accessToken: accessToken, size: rowIconSize
         )
         .opacity(rowIconOpacity(isActive: isActive, unread: unread, inVoice: inVoice))
 
         Text(channel.name)
           .font(
             .system(
-              size: 17,
+              size: rowNameSize,
               weight: inVoice
                 ? .semibold
                 : (unread ? .bold : (isActive ? .semibold : .medium))
@@ -214,8 +233,8 @@ extension EchoServerChannelsView {
       }
       .padding(.leading, 2)
       .padding(.trailing, 8)
-      .padding(.vertical, 9)
-      .frame(minHeight: 42, alignment: .leading)
+      .padding(.vertical, rowVPad)
+      .frame(minHeight: rowMinHeight, alignment: .leading)
       .echoPointerHoverFill(
         isSelected: isActive,
         selectedFill: EchoTheme.Color.ink(0.10),
@@ -259,7 +278,11 @@ extension EchoServerChannelsView {
               size: 18
             )
             Text(member?.name ?? occupantID)
-              .font(.system(size: 13, weight: .medium))
+              #if os(macOS)
+                .font(.system(size: 13, weight: .medium))
+              #else
+                .font(.system(size: 14, weight: .medium))
+              #endif
               .foregroundStyle(EchoTheme.Color.ink(0.72))
               .lineLimit(1)
             if channel.isStage, channel.isStageSpeaker(occupantID) {
@@ -274,7 +297,11 @@ extension EchoServerChannelsView {
           }
           .padding(.leading, 36)
           .padding(.trailing, 8)
-          .padding(.vertical, 2)
+          #if os(macOS)
+            .padding(.vertical, 1)
+          #else
+            .padding(.vertical, 2)
+          #endif
           .echoRemoteVolumeControl(
             session: voiceSession, userID: occupantID, name: member?.name ?? occupantID,
             enabled: voiceSession?.joinedChannelID == channel.id

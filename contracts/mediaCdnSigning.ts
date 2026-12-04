@@ -14,10 +14,12 @@ function mediaCdnTokenMatchesRequestedKey(
   payload: MediaCdnReadTokenPayload,
   requestedStorageKey: string,
 ): boolean {
-  const tokenKey = payload.storageKey.trim();
+  const tokenKey = payload.storageKey.trim().replace(/\/+$/, '');
   const requested = requestedStorageKey.trim();
   if (!tokenKey || !requested) return false;
   if (payload.scope === 'prefix') {
+    const parts = tokenKey.split('/').filter(Boolean);
+    if (parts.length < 3) return false;
     return requested === tokenKey || requested.startsWith(`${tokenKey}/`);
   }
   return requested === tokenKey;
@@ -37,6 +39,14 @@ export function signMediaCdnReadToken(
     throw new Error('Invalid storage key for media CDN token');
   }
   const scope = opts?.scope ?? 'object';
+  if (scope === 'prefix') {
+    const parts = key.replace(/\/+$/, '').split('/').filter(Boolean);
+    if (parts.length < 3) {
+      throw new Error(
+        'Prefix scope media CDN token requires at least 3 path segments',
+      );
+    }
+  }
   const aud = opts?.aud;
   if (aud === 'public' && !isEchoPublicMediaCdnStorageKey(key)) {
     throw new Error('Public audience requires a public media storage key');

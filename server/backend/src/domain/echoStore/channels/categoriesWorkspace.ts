@@ -304,7 +304,9 @@ function echoChannelRowInternalToUiChannel(
     userLimit: c.userLimit ?? 0,
     nsfw: c.nsfw ?? false,
     bitrateBps: c.bitrateBps ?? null,
-    ...((c.type === 'voice' || c.type === 'stage') && c.voiceE2eeEnabled
+    ...((c.type === 'voice' || c.type === 'stage') &&
+    config.guildVoiceE2eeEnabled &&
+    c.voiceE2eeEnabled
       ? { voiceE2eeEnabled: true }
       : {}),
     ...(c.type === 'text' || c.type === 'forum'

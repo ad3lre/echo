@@ -1,5 +1,9 @@
 import { API_BASE } from '@/config';
-import { authTryCookieRefresh, echoAuthDebugLog } from '@/api/authClient';
+import {
+  authTryCookieRefresh,
+  echoAuthDebugLog,
+  getLastCookieRefreshOutcome,
+} from '@/api/authClient';
 import {
   captureAuthStateGeneration,
   finalizeAuthSession401,
@@ -62,10 +66,17 @@ function monotonicNowMs(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
 }
 
-function acquireEchoFetchSlot(): Promise<{
+const ECHO_FETCH_DEFAULT_TIMEOUT_MS = 30_000;
+
+function acquireEchoFetchSlot(signal?: AbortSignal | null): Promise<{
   waitMs: number;
   queueDepthAtEnqueue: number;
 }> {
+  if (signal?.aborted) {
+    return Promise.reject(
+      signal.reason ?? new DOMException('Aborted', 'AbortError'),
+    );
+  }
   if (echoFetchInFlight < ECHO_FETCH_MAX_CONCURRENT) {
     echoFetchInFlight += 1;
     return Promise.resolve({ waitMs: 0, queueDepthAtEnqueue: 0 });
@@ -73,14 +84,22 @@ function acquireEchoFetchSlot(): Promise<{
   const queuedAtMs = monotonicNowMs();
   const queueDepthAtEnqueue = echoFetchWaitQueue.length + 1;
   return new Promise<{ waitMs: number; queueDepthAtEnqueue: number }>(
-    (resolve) => {
-      echoFetchWaitQueue.push(() => {
+    (resolve, reject) => {
+      const waiter = () => {
+        if (signal) signal.removeEventListener('abort', onAbort);
         echoFetchInFlight += 1;
         resolve({
           waitMs: Math.max(0, Math.round(monotonicNowMs() - queuedAtMs)),
           queueDepthAtEnqueue,
         });
-      });
+      };
+      const onAbort = () => {
+        const idx = echoFetchWaitQueue.indexOf(waiter);
+        if (idx >= 0) echoFetchWaitQueue.splice(idx, 1);
+        reject(signal?.reason ?? new DOMException('Aborted', 'AbortError'));
+      };
+      if (signal) signal.addEventListener('abort', onAbort, { once: true });
+      echoFetchWaitQueue.push(waiter);
     },
   );
 }
@@ -117,6 +136,49 @@ export function trimEchoPathSegment(raw: string): string {
   return raw.trim();
 }
 
+function normalizeHeadersToRecord(raw?: HeadersInit): Record<string, string> {
+  if (!raw) return {};
+  if (typeof Headers !== 'undefined' && raw instanceof Headers) {
+    const out: Record<string, string> = {};
+    raw.forEach((v, k) => {
+      out[k] = v;
+    });
+    return out;
+  }
+  if (Array.isArray(raw)) {
+    const out: Record<string, string> = {};
+    for (const pair of raw) {
+      if (Array.isArray(pair) && pair.length >= 2) {
+        out[String(pair[0])] = String(pair[1]);
+      }
+    }
+    return out;
+  }
+  return { ...(raw as Record<string, string>) };
+}
+
+function getHeaderCaseInsensitive(
+  headers: Record<string, string>,
+  name: string,
+): string | undefined {
+  const target = name.toLowerCase();
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === target) return v;
+  }
+  return undefined;
+}
+
+function isNonJsonBody(body: unknown): boolean {
+  if (!body) return false;
+  if (typeof FormData !== 'undefined' && body instanceof FormData) return true;
+  if (typeof Blob !== 'undefined' && body instanceof Blob) return true;
+  if (typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams)
+    return true;
+  if (typeof ArrayBuffer !== 'undefined' && body instanceof ArrayBuffer)
+    return true;
+  return ArrayBuffer.isView(body);
+}
+
 /** Cookie session auth; `_token` kept for call-site compatibility but ignored (BFF cookies). */
 export async function echoFetch<T>(
   _token: string | null | undefined,
@@ -130,17 +192,22 @@ export async function echoFetch<T>(
   const csrf = echoMutatingMethod(method) ? echoCsrfHeaders() : {};
   const headers: Record<string, string> = {
     ...csrf,
-    ...(init?.headers as Record<string, string> | undefined),
+    ...normalizeHeadersToRecord(init?.headers),
   };
-  const traceId = headers['x-diag-trace-id'] ?? newTraceId();
+  const traceId =
+    getHeaderCaseInsensitive(headers, 'x-diag-trace-id') ?? newTraceId();
   const spanId = newSpanId();
   headers['x-diag-trace-id'] = traceId;
   headers['x-diag-span-id'] = spanId;
-  if (init?.body && !headers['Content-Type']) {
+  if (
+    init?.body &&
+    !isNonJsonBody(init.body) &&
+    !getHeaderCaseInsensitive(headers, 'content-type')
+  ) {
     headers['Content-Type'] = 'application/json';
   }
 
-  const slot = await acquireEchoFetchSlot();
+  const slot = await acquireEchoFetchSlot(init?.signal);
   const t0 = monotonicNowMs();
   emitDiagnostic({
     level: 'info',
@@ -179,16 +246,42 @@ export async function echoFetch<T>(
     let didHttpTraceLog = false;
     try {
       let res: Response | undefined;
-      for (let attempt = 0; attempt <= ECHO_FETCH_429_MAX_RETRIES; attempt++) {
+      let refreshOutcomeStatus:
+        | 'refreshed'
+        | 'invalid'
+        | 'transient_error'
+        | null = null;
+      const canRetry429 =
+        !echoMutatingMethod(method) ||
+        method === 'PUT' ||
+        Boolean(getHeaderCaseInsensitive(headers, 'idempotency-key')) ||
+        Boolean(getHeaderCaseInsensitive(headers, 'x-idempotency-key'));
+      const max429Retries = canRetry429 ? ECHO_FETCH_429_MAX_RETRIES : 0;
+      for (let attempt = 0; attempt <= max429Retries; attempt++) {
         let innerAttempt = 0;
         while (innerAttempt < 2) {
+          const timeoutSignal =
+            typeof AbortSignal !== 'undefined' &&
+            typeof AbortSignal.timeout === 'function'
+              ? AbortSignal.timeout(ECHO_FETCH_DEFAULT_TIMEOUT_MS)
+              : undefined;
+          const fetchSignal =
+            init?.signal &&
+            timeoutSignal &&
+            typeof AbortSignal.any === 'function'
+              ? AbortSignal.any([init.signal, timeoutSignal])
+              : (init?.signal ?? timeoutSignal);
           res = await fetch(`${ECHO}${path}`, {
             ...init,
+            ...(fetchSignal ? { signal: fetchSignal } : {}),
             credentials: 'include',
             headers: { ...headers },
           });
           if (res.status === 401 && innerAttempt === 0) {
             const u = await authTryCookieRefresh();
+            refreshOutcomeStatus = u
+              ? 'refreshed'
+              : getLastCookieRefreshOutcome();
             if (u) {
               authSession.applyRestoredProfile(u);
               /* `authTryCookieRefresh` rotates the CSRF cookie + memory token (see `applyEchoCsrfFromAuthJson`).
@@ -208,7 +301,7 @@ export async function echoFetch<T>(
           break;
         }
         if (!res) throw new Error('Echo request failed');
-        if (res.status === 429 && attempt < ECHO_FETCH_429_MAX_RETRIES) {
+        if (res.status === 429 && attempt < max429Retries) {
           const waitMs = parseRetryAfterMs(
             res.headers.get('Retry-After'),
             attempt,
@@ -293,15 +386,18 @@ export async function echoFetch<T>(
           });
         }
         if (res.status === 401) {
-          const invalidated = finalizeAuthSession401({
-            authGenAtStart,
-            message:
-              'Your session expired or is no longer valid. Sign in again.',
-          });
+          const invalidated =
+            refreshOutcomeStatus === 'transient_error'
+              ? false
+              : finalizeAuthSession401({
+                  authGenAtStart,
+                  message:
+                    'Your session expired or is no longer valid. Sign in again.',
+                });
           if (!invalidated) {
             echoAuthDebugLog(
-              'echoFetch: ignored stale 401 after auth rotation (register/login/upgrade)',
-              { method, path, authGenAtStart },
+              'echoFetch: ignored stale or transient 401 after auth rotation/network error',
+              { method, path, authGenAtStart, refreshOutcomeStatus },
             );
           }
         }

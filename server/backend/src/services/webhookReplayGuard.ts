@@ -62,3 +62,21 @@ export async function consumeWebhookDeliveryOnce(
   memDeliveryExpMs.set(key, now + ttl * 1000);
   return true;
 }
+
+export async function releaseWebhookDelivery(
+  namespace: string,
+  deliveryIdRaw: string,
+): Promise<void> {
+  const deliveryId = deliveryIdRaw.trim();
+  if (!namespace.trim() || !deliveryId) return;
+  const key = digestDeliveryId(namespace, deliveryId);
+  memDeliveryExpMs.delete(key);
+  const redis = getRedis();
+  if (redis) {
+    try {
+      await redis.del(`${REDIS_KEY_PREFIX}${key}`);
+    } catch {
+      /* ignore transient redis error on rollback */
+    }
+  }
+}

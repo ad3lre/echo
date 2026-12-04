@@ -10,28 +10,24 @@ import {
   type EchoThemeId,
 } from '@/features/settings/theme';
 import ActionRailPlacementVisualPicker from '@/features/layout/ActionRailPlacementVisualPicker.vue';
+import ClientShellSettingsCard from '@/features/settings/components/ClientShellSettingsCard.vue';
 import type { SettingsForm } from '@/features/settings/composables/useSettingsForm';
-
 interface ThemeOption {
   id: string;
   disabled?: boolean;
 }
-
 interface DensityOption {
   id: string;
   desc: string;
 }
-
 const props = defineProps<{
   form: SettingsForm;
   themeOptions: ThemeOption[];
   densityOptions: DensityOption[];
   echoPlan?: 'free' | 'plus' | 'black';
 }>();
-
 const themeStore = useThemeStore();
 const railUiPrefs = useServerRailUiPreferencesStore();
-
 const styleSettingsLocked = computed(() => THEMES_SELECTION_COMING_SOON);
 
 /** While themes are gated, OS sync is off in the UI even if still stored for later. */
@@ -259,6 +255,8 @@ watch(
 
 <template>
   <div class="flex flex-col gap-6">
+    <ClientShellSettingsCard />
+
     <div class="theme-selection-panel rounded-2xl border border-border p-5">
       <div
         class="theme-selection-panel__label-chip mb-5 inline-flex rounded-lg px-3 py-1.5"

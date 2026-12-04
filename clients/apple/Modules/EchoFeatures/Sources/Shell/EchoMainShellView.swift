@@ -62,9 +62,9 @@ struct EchoMainShellView: View {
         if let channelID = jump.channelID {
           EchoLastVisitedChannelStore.shared.remember(
             serverID: jump.serverID, channelID: channelID)
-          if jump.messageID == nil {
-            shellChrome.pendingChannelOpen = EchoPendingChannelOpen(channelID: channelID)
-          }
+          // Always stage the channel open — message jumps still need the chat
+          // surface mounted before the timeline can consume pendingMessageJump.
+          shellChrome.pendingChannelOpen = EchoPendingChannelOpen(channelID: channelID)
         }
         railHighlightedServerID = jump.serverID
         pendingOpenServerID = jump.serverID
@@ -149,6 +149,11 @@ struct EchoMainShellView: View {
       case .guild(let serverID, let id):
         EchoLastVisitedChannelStore.shared.remember(serverID: serverID, channelID: id)
         railHighlightedServerID = serverID
+        // Keep a pending channel open so an already-mounted server still navigates
+        // (ChannelsView watches pendingChannelOpen / pendingMessageJump).
+        if shellChrome.pendingChannelOpen?.channelID != id {
+          shellChrome.pendingChannelOpen = EchoPendingChannelOpen(channelID: id)
+        }
         if selectedTab == .servers, shellChrome.activeServerID == serverID { return }
         pendingOpenServerID = serverID
         selectedTab = .servers

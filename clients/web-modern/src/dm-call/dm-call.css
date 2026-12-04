@@ -1,0 +1,730 @@
+/* DM / group call — Echo quarter + fullscreen parity, soft modern chrome. */
+
+.dmc {
+  --dmc-ink: var(--ink);
+  --dmc-muted: var(--ink-muted);
+  --dmc-chip: var(--chip);
+  --dmc-surface: var(--surface);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  color: var(--dmc-ink);
+  background: color-mix(
+    in srgb,
+    var(--bg-stage, var(--bg-panel)) 92%,
+    var(--surface)
+  );
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.dmc.is-quarter {
+  flex: 0 0 auto;
+  max-height: min(48vh, 420px);
+}
+
+.dmc.is-fullscreen {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  max-height: none;
+  border-bottom: 0;
+  background: var(--bg-stage, var(--bg-panel));
+}
+
+.dmc-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.dmc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--online);
+  flex-shrink: 0;
+}
+
+.dmc-dot.is-amber {
+  background: #f5b942;
+  animation: dmc-pulse 1.4s ease-in-out infinite;
+}
+
+.dmc-dot.is-live {
+  background: var(--online);
+}
+
+.dmc-dot.is-muted {
+  background: var(--ink-faint);
+  animation: none;
+}
+
+@keyframes dmc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+.dmc-header-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dmc-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.dmc.is-fullscreen .dmc-title {
+  font-size: 15px;
+}
+
+.dmc-people {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dmc-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dmc-fs-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink-faint);
+  background: transparent;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.dmc-fs-btn:hover {
+  color: var(--dmc-ink);
+  background: var(--dmc-chip);
+}
+
+.dmc-fs-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dmc-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px 64px;
+  overflow: hidden;
+}
+
+.dmc.is-quarter .dmc-main.is-media {
+  min-height: min(36vh, 280px);
+}
+
+.dmc.is-fullscreen .dmc-main {
+  padding: 12px 16px 80px;
+}
+
+/* —— Ringing / lobby stages —— */
+
+.dmc-ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--dmc-surface) 70%, transparent);
+  overflow: hidden;
+}
+
+.dmc.is-fullscreen .dmc-ring {
+  min-height: 320px;
+}
+
+.dmc-ring-bg {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(36px) saturate(1.45) brightness(0.72);
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 0;
+}
+
+html[data-theme='light'] .dmc-ring-bg {
+  filter: blur(36px) saturate(1.3) brightness(0.9);
+  opacity: 0.22;
+}
+
+.dmc.is-ringing .dmc-ring-bg {
+  opacity: 0.14;
+}
+
+.dmc-peer-visual {
+  position: relative;
+  z-index: 1;
+  width: clamp(120px, 18vw, 176px);
+  height: clamp(120px, 18vw, 176px);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.dmc.is-quarter .dmc-peer-visual {
+  width: 72px;
+  height: 72px;
+  border-width: 2px;
+}
+
+.dmc-peer-visual .sp-user-avatar,
+.dmc-group-cell .sp-user-avatar,
+.dmc-self-pip .sp-user-avatar {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.dmc-peer-visual.is-ring,
+.dmc-group-cell.is-ring {
+  animation: dmc-vibrate 0.55s ease-in-out infinite;
+}
+
+.dmc-peer-visual.is-vanish,
+.dmc-group-cell.is-vanish {
+  animation: dmc-vanish 0.85s ease forwards;
+}
+
+@keyframes dmc-vibrate {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(-1.5px, 1px, 0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translate3d(1.5px, -1px, 0) rotate(1deg);
+  }
+  75% {
+    transform: translate3d(-1px, -0.5px, 0) rotate(-0.6deg);
+  }
+}
+
+@keyframes dmc-vanish {
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    transform: scale(0.82);
+  }
+}
+
+.dmc-ring-name {
+  position: relative;
+  z-index: 1;
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dmc.is-quarter .dmc-ring-name {
+  font-size: 13px;
+}
+
+.dmc-ring-status {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 12px;
+  color: var(--dmc-muted);
+  text-align: center;
+}
+
+.dmc-self-pip {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--border) 80%, #fff);
+  background: var(--dmc-surface);
+}
+
+.dmc-self-pip-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.dmc.is-quarter .dmc-self-pip {
+  width: 48px;
+  height: 48px;
+  right: 10px;
+  bottom: 10px;
+  border-radius: 12px;
+}
+
+.dmc-group-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 360px);
+}
+
+.dmc.is-quarter .dmc-group-grid {
+  gap: 6px;
+  width: min(100%, 240px);
+}
+
+.dmc-group-cell {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--dmc-chip) 80%, transparent);
+}
+
+.dmc.is-quarter .dmc-group-cell {
+  border-radius: 10px;
+}
+
+/* —— Connected media grid —— */
+
+.dmc-grid {
+  --dmc-cols: 1;
+  --dmc-gap: 10px;
+  width: 100%;
+  max-width: min(
+    100%,
+    calc(var(--dmc-cols) * 300px + (var(--dmc-cols) - 1) * var(--dmc-gap))
+  );
+  display: grid;
+  grid-template-columns: repeat(var(--dmc-cols), minmax(0, 1fr));
+  gap: var(--dmc-gap);
+  align-content: center;
+  justify-content: center;
+}
+
+.dmc-grid.is-solo {
+  max-width: min(380px, 100%);
+}
+
+.dmc-tile {
+  --dmc-avatar-size: clamp(56px, 16cqw, 88px);
+  position: relative;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--dmc-surface) 88%, #000);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+html[data-theme='light'] .dmc-tile {
+  background: color-mix(in srgb, var(--border) 22%, #fff);
+}
+
+.dmc-tile.is-speaking {
+  background: color-mix(in srgb, var(--dmc-surface) 72%, #fff);
+}
+
+html[data-theme='light'] .dmc-tile.is-speaking {
+  background: color-mix(in srgb, var(--border) 12%, #fff);
+}
+
+.dmc-tile.is-pending {
+  opacity: 0.78;
+}
+
+.dmc-tile-backdrop {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  max-width: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dmc-tile-backdrop.is-photo {
+  object-fit: cover;
+  filter: blur(34px) saturate(1.55) brightness(0.7);
+  transform: scale(1.18);
+  opacity: 0.38;
+}
+
+.dmc-tile.is-speaking .dmc-tile-backdrop.is-photo {
+  opacity: 0.6;
+  filter: blur(34px) saturate(1.7) brightness(0.95);
+}
+
+.dmc-tile-backdrop.is-tone {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+}
+
+.dmc-tile.is-speaking .dmc-tile-backdrop.is-tone {
+  filter: brightness(1.2) saturate(1.12);
+}
+
+.dmc-tile-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.08) 0%,
+    rgb(0 0 0 / 0.18) 42%,
+    rgb(0 0 0 / 0.58) 78%,
+    rgb(0 0 0 / 0.78) 100%
+  );
+  pointer-events: none;
+}
+
+.dmc-tile-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.dmc-tile-avatar {
+  width: var(--dmc-avatar-size);
+  height: var(--dmc-avatar-size);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.dmc-tile-avatar .sp-user-avatar {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.dmc-tile-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px 10px;
+}
+
+.dmc-tile-name {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 650;
+  color: #fff;
+}
+
+.dmc-tile-mic {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 88%, #000);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.dmc-tile-mic svg {
+  width: 11px;
+  height: 11px;
+}
+
+.dmc-tile-video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--dmc-surface) 70%, #000);
+}
+
+.dmc-tile.has-video .dmc-tile-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.04) 0%,
+    rgb(0 0 0 / 0.1) 50%,
+    rgb(0 0 0 / 0.5) 100%
+  );
+}
+
+.dmc-tile-avatar-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dmc-tile-live {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 82%, #000);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dmc-tile-level {
+  display: block;
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, #fff 22%, transparent);
+  overflow: hidden;
+}
+
+.dmc-tile-level::after {
+  content: '';
+  display: block;
+  height: 100%;
+  width: calc(var(--dmc-level, 0) * 100%);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--online, #3ba55d) 78%, #fff);
+  transition: width 80ms linear;
+}
+
+/* —— Control dock —— */
+
+.dmc-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px 12px;
+}
+
+.dmc-dock.is-overlay {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 6;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--surface-strong, #1c1f2a) 88%,
+    transparent
+  );
+  backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+html[data-theme='light'] .dmc-dock.is-overlay {
+  background: color-mix(in srgb, #fff 86%, var(--border));
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.dmc-dock.is-overlay.is-hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px);
+  pointer-events: none;
+}
+
+.dmc-ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--dmc-ink);
+  background: var(--dmc-chip);
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 100ms ease,
+    opacity 140ms ease;
+}
+
+.dmc.is-quarter .dmc-ctrl {
+  width: 36px;
+  height: 36px;
+}
+
+.dmc-ctrl svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dmc.is-quarter .dmc-ctrl svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dmc-ctrl:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dmc-chip) 70%, var(--accent-soft));
+  transform: scale(1.05);
+}
+
+.dmc-ctrl:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dmc-ctrl.is-on {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+
+.dmc-ctrl.is-media {
+  background: color-mix(in srgb, var(--online, #3ba55d) 20%, var(--dmc-chip));
+  color: var(--online-ink, var(--dmc-ink));
+}
+
+.dmc-ctrl.is-media:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--online, #3ba55d) 28%, var(--dmc-chip));
+}
+
+.dmc-ctrl.is-leave {
+  background: color-mix(in srgb, crimson 34%, transparent);
+  color: #fff;
+}
+
+html[data-theme='light'] .dmc-ctrl.is-leave {
+  background: color-mix(in srgb, crimson 22%, #fff);
+  color: color-mix(in srgb, crimson 72%, #400);
+}
+
+.dmc-ctrl.is-leave:hover:not(:disabled) {
+  background: color-mix(in srgb, crimson 48%, transparent);
+}
+
+.dmc-ctrl.is-accept {
+  width: auto;
+  min-width: 108px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--online) 42%, transparent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+html[data-theme='light'] .dmc-ctrl.is-accept {
+  background: color-mix(in srgb, var(--online) 28%, #fff);
+  color: color-mix(in srgb, var(--online) 70%, #063);
+}
+
+.dmc-ctrl.is-accept:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--online) 56%, transparent);
+}
+
+/* Conversation shell when a call is up */
+
+.dm-convo.has-call {
+  position: relative;
+}
+
+.dm-convo.has-call.is-call-fs .dm-convo-body,
+.dm-convo.has-call.is-call-fs .dm-request-banner {
+  visibility: hidden;
+}
+
+.dm-convo-actions .dm-icon-btn.is-in-call {
+  color: var(--online);
+  background: color-mix(in srgb, var(--online) 16%, transparent);
+}
+
+/* System call-log rows in chat */
+
+.ch-msg.is-system {
+  display: flex;
+  justify-content: center;
+  padding: 6px 16px;
+  background: transparent;
+}
+
+.ch-msg.is-system:hover {
+  background: transparent;
+}
+
+.ch-msg-system {
+  margin: 0;
+  max-width: 36rem;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}

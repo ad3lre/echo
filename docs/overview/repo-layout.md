@@ -7,24 +7,25 @@ maintainers). Public GitHub carries **`main` only** (mirrored from GitLab
 
 ## Top-level map
 
-| Path                 | Role                                               |
-| -------------------- | -------------------------------------------------- |
-| `clients/web/`       | Vue 3 SPA (primary client UI; includes Paper)      |
-| `clients/apple/`     | Native SwiftUI clients                             |
-| `server/backend/`    | Fastify API + Socket.IO + domain (+ `crypto/` kit) |
-| `server/media/`      | Media CDN + chat video HLS worker                  |
-| `server/voice/`      | Voice helper / LiveKit-adjacent sidecar            |
-| `server/activities/` | VC gamespace sidecar + shared game cores           |
-| `server/ops/`        | Glue: scripts, infra, monitoring, perf             |
-| `contracts/`         | Shared TS types/constants (TS-only; no emitted JS) |
-| `marketing/`         | Public Astro site (+ `marketing/terms/`)           |
-| `bot/`               | Discord bridge / import tooling                    |
-| `docs/`              | **Public** narrative docs (this tree)              |
-| `docs-dev/`          | **Local-only** plans/reviews/audits (gitignored)   |
+| Path                  | Role                                               |
+| --------------------- | -------------------------------------------------- |
+| `clients/web/`        | Vue 3 SPA (primary client UI; includes Paper)      |
+| `clients/web-modern/` | React SPA (modern shell at `/modern/`)             |
+| `clients/apple/`      | Native SwiftUI clients                             |
+| `server/backend/`     | Fastify API + Socket.IO + domain (+ `crypto/` kit) |
+| `server/media/`       | Media CDN + chat video HLS worker                  |
+| `server/voice/`       | Voice helper / LiveKit-adjacent sidecar            |
+| `server/activities/`  | VC gamespace sidecar + shared game cores           |
+| `server/ops/`         | Glue: scripts, infra, monitoring, perf             |
+| `contracts/`          | Shared TS types/constants (TS-only; no emitted JS) |
+| `marketing/`          | Public Astro site (+ `marketing/terms/`)           |
+| `bot/`                | Discord bridge / import tooling                    |
+| `docs/`               | **Public** narrative docs (this tree)              |
+| `docs-dev/`           | **Local-only** plans/reviews/audits (gitignored)   |
 
 ## Client vs server rule
 
-- **UI lives in clients** (`clients/web/`, `clients/apple/`).
+- **UI lives in clients** (`clients/web/`, `clients/web-modern/`, `clients/apple/`).
 - **`server/*` top-level entries are product/kit boundaries** (`backend`, `media`,
   `voice`, `activities`, `ops`).
 - **Internal backend splits** stay under `server/backend/`.

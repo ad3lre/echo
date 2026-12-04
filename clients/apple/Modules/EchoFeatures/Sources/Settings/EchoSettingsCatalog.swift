@@ -22,11 +22,14 @@ enum EchoSettingsCatalog {
           .init(
             route: .dataPrivacy, subtitle: EchoCopy.string("Export your account data"),
             icon: "hand.raised.fill", tint: .green),
-          .init(
-            route: .encryptionDevices,
-            subtitle: EchoCopy.string("Review and revoke encrypted devices"),
-            icon: "lock.shield.fill", tint: .teal),
-        ]),
+        ] + (EchoVoiceE2eeFeatureFlags.e2eeDevicesEnabled
+          ? [
+            .init(
+              route: .encryptionDevices,
+              subtitle: EchoCopy.string("Review and revoke encrypted devices"),
+              icon: "lock.shield.fill", tint: .teal),
+          ]
+          : [])),
       .init(
         title: EchoCopy.string("App"),
         rows: {

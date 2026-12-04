@@ -6,6 +6,7 @@ import PausedGifAvatar from '@/components/PausedGifAvatar.vue';
 import ServerOwnerCrownIcon from '@/features/layout/ServerOwnerCrownIcon.vue';
 import VcActivityKingCrown from '@/features/voice/VcActivityKingCrown.vue';
 import VcActivityPresenceBadges from '@/features/voice/VcActivityPresenceBadges.vue';
+import { isVcActivitiesFeatureEnabled } from '@/features/voice/vcActivityFeatureToggle';
 import { voiceMuteDeafenHoverTitle } from '@/features/voice/voiceIndicatorHints';
 import type { VcActivityPresenceKind } from '@/features/voice/vcActivityTypes';
 import type { ChannelVoiceParticipantUi } from '@/features/channel-panel/channelVoiceParticipantUi';
@@ -101,7 +102,10 @@ const emit = defineEmits<{
       <span class="min-w-0 truncate">{{
         name ?? echoT('b38.vcp.unknown')
       }}</span>
-      <VcActivityKingCrown v-if="isVcActivityKing" icon-class="h-3 w-3" />
+      <VcActivityKingCrown
+        v-if="isVcActivitiesFeatureEnabled && isVcActivityKing"
+        icon-class="h-3 w-3"
+      />
       <ServerOwnerCrownIcon v-if="isServerOwner" icon-class="h-3 w-3" />
     </span>
     <div
@@ -122,7 +126,7 @@ const emit = defineEmits<{
         <img :src="icons.cameraOn" alt="" class="vc-indicator-icon" />
       </span>
       <VcActivityPresenceBadges
-        v-if="activityPresence?.length"
+        v-if="isVcActivitiesFeatureEnabled && activityPresence?.length"
         :kinds="activityPresence"
         size="sm"
         class="flex-shrink-0"

@@ -14,6 +14,8 @@
  * 2. **Prepend anchor** — Loading older messages preserves the viewport with **anchor
  *    message id** + **pixel offset** inside the scroll container (`PrependSnapshot` in
  *    `messageListPrependAnchor`). Never anchor by list index alone across a prepend.
+ *    If the user scrolls away during older-history load (especially toward the bottom /
+ *    jump-to-latest), restore must **yield** — never yank them back to the pre-load anchor.
  *
  * 3. **Row keys** — TanStack virtual rows use **stable message id only** (`getItemKey`).
  *    No composite keys, pure index keys, or revision-churn suffixes for row identity.

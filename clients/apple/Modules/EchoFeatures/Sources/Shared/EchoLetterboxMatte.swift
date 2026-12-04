@@ -1,5 +1,6 @@
 import EchoNetworking
 import Foundation
+import ImageIO
 import SwiftUI
 
 #if os(iOS)
@@ -21,18 +22,18 @@ enum EchoLetterboxMatteSampler {
   private static let solidMaxDelta: CGFloat = 12 / 255
 
   static func sample(from data: Data) -> EchoLetterboxMatte {
-    #if os(iOS)
-      guard let image = UIImage(data: data)?.cgImage else { return .blur }
-      return sample(cgImage: image)
-    #elseif os(macOS)
-      guard let image = NSImage(data: data),
-        let cgImage = image.cgImage(
-          forProposedRect: nil, context: nil, hints: nil)
-      else { return .blur }
-      return sample(cgImage: cgImage)
-    #else
-      return .blur
-    #endif
+    let options = [kCGImageSourceShouldCache: false] as CFDictionary
+    guard let source = CGImageSourceCreateWithData(data as CFData, options) else { return .blur }
+    let thumbnailOptions: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceShouldCacheImmediately: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: 48,
+    ]
+    guard let image = CGImageSourceCreateThumbnailAtIndex(
+      source, 0, thumbnailOptions as CFDictionary)
+    else { return .blur }
+    return sample(cgImage: image)
   }
 
   static func sample(cgImage: CGImage) -> EchoLetterboxMatte {
@@ -143,8 +144,9 @@ struct EchoLetterboxMatteLayer: View {
       return
     }
     do {
-      let data = try await EchoImageDataCache.shared.data(for: url)
-      matte = EchoLetterboxMatteSampler.sample(from: data)
+      let sampled = try await EchoLetterboxMatteCache.shared.matte(for: url)
+      guard !Task.isCancelled else { return }
+      matte = sampled
     } catch {
       matte = .blur
     }

@@ -119,7 +119,8 @@ export function translateGitHubWebhookBody(
 function clampComponentsJsonSize(raw: unknown): unknown | undefined {
   if (raw === undefined) return undefined;
   const s = JSON.stringify(raw);
-  if (s.length > WEBHOOK_EXECUTE_MAX_COMPONENTS_JSON_BYTES) return undefined;
+  if (Buffer.byteLength(s, 'utf8') > WEBHOOK_EXECUTE_MAX_COMPONENTS_JSON_BYTES)
+    return undefined;
   return raw;
 }
 
@@ -313,7 +314,7 @@ export async function executeEchoChannelWebhook(
       ? (merged.allowed_mentions as import('./echoChannelWebhookAllowedMentions').DiscordAllowedMentionsInput)
       : undefined;
   let mentions = buildMentionEntitiesFromDiscordWebhookContent(
-    contentRaw,
+    contentTrim,
     allowedMentions,
   );
   mentions = await filterMentionsForChannelContext(
@@ -358,7 +359,7 @@ export async function executeEchoChannelWebhook(
 
   const bannedWordsEval = await evaluateBannedWordsOnMessageSend(pool, {
     serverId: row.serverId,
-    userId: ECHO_INTERNAL_WEBHOOK_ACTOR_USER_ID,
+    userId: permissionUserId,
     content: contentTrim,
   });
   if (bannedWordsEval.shouldBlock) {
@@ -421,9 +422,12 @@ export async function executeEchoChannelWebhook(
 
   const webhookUsername =
     (username && username.trim()) || row.name.trim().slice(0, 80) || 'Webhook';
+  const defaultAvatarSanitized = row.avatarUrl
+    ? sanitizeWebhookAvatarUrl(row.avatarUrl)
+    : undefined;
   const webhookAvatarUrlFinal =
     (avatarUrl && avatarUrl.trim()) ||
-    (row.avatarUrl && row.avatarUrl.trim()) ||
+    (defaultAvatarSanitized && defaultAvatarSanitized.trim()) ||
     null;
 
   let ins: 'inserted' | 'duplicate' | 'slowmode';
@@ -458,11 +462,19 @@ export async function executeEchoChannelWebhook(
     };
   }
 
+  if (ins === 'slowmode') {
+    return {
+      ok: false,
+      status: 429,
+      code: 'SLOWMODE',
+      message: 'Slowmode is active in this channel.',
+    };
+  }
   if (ins !== 'inserted') {
     return {
       ok: false,
-      status: 500,
-      code: 'INTERNAL',
+      status: 409,
+      code: 'CONFLICT',
       message: 'Message insert conflict.',
     };
   }
