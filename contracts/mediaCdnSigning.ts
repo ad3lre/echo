@@ -10,11 +10,18 @@ import {
 } from './mediaCdn';
 import { isSafeEchoUploadStorageKeyPath } from './echoUploadStorageKey';
 
+/** Strip trailing `/` without a regex (avoids CodeQL polynomial-redos on `/\/+$/`). */
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47 /* / */) end -= 1;
+  return end === value.length ? value : value.slice(0, end);
+}
+
 function mediaCdnTokenMatchesRequestedKey(
   payload: MediaCdnReadTokenPayload,
   requestedStorageKey: string,
 ): boolean {
-  const tokenKey = payload.storageKey.trim().replace(/\/+$/, '');
+  const tokenKey = trimTrailingSlashes(payload.storageKey.trim());
   const requested = requestedStorageKey.trim();
   if (!tokenKey || !requested) return false;
   if (payload.scope === 'prefix') {
@@ -40,7 +47,7 @@ export function signMediaCdnReadToken(
   }
   const scope = opts?.scope ?? 'object';
   if (scope === 'prefix') {
-    const parts = key.replace(/\/+$/, '').split('/').filter(Boolean);
+    const parts = trimTrailingSlashes(key).split('/').filter(Boolean);
     if (parts.length < 3) {
       throw new Error(
         'Prefix scope media CDN token requires at least 3 path segments',

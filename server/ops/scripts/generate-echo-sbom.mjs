@@ -71,7 +71,14 @@ function packagesFromAppleResolved(resolved) {
     const version = pin?.state?.version || pin?.state?.revision;
     const loc = pin?.location || '';
     if (!name || !version) continue;
-    const purl = loc.includes('github.com/')
+    let githubHost = false;
+    try {
+      const href = /^[a-z]+:\/\//i.test(loc) ? loc : `https://${loc}`;
+      githubHost = new URL(href).hostname === 'github.com';
+    } catch {
+      githubHost = false;
+    }
+    const purl = githubHost
       ? `pkg:swift/${name}@${version}`
       : `pkg:generic/${name}@${version}`;
     out.push({ name, version, purl, type: 'library' });

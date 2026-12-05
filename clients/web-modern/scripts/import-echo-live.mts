@@ -103,6 +103,15 @@ function mapStatus(raw: unknown): 'ONLINE' | 'AWAY' | 'DND' | 'OFFLINE' {
 }
 
 const R2_PUBLIC = 'https://pub-0959b88619c64eefbebae6c5eb2f23e3.r2.dev';
+const R2_PUBLIC_HOST = 'pub-0959b88619c64eefbebae6c5eb2f23e3.r2.dev';
+
+function isR2PublicUrl(url: string): boolean {
+  try {
+    return new URL(url).hostname === R2_PUBLIC_HOST;
+  } catch {
+    return false;
+  }
+}
 
 /** Rewrite signed/CDN Echo media URLs onto the public R2 base (readable anonymously). */
 function toPublicMediaUrl(url: string): string {
@@ -141,8 +150,7 @@ async function downloadAvatar(
       redirect: 'follow',
       signal: AbortSignal.timeout(30_000),
     });
-    if (!res.ok || !res.body)
-      return url.startsWith(R2_PUBLIC) ? url : undefined;
+    if (!res.ok || !res.body) return isR2PublicUrl(url) ? url : undefined;
     const len = Number(res.headers.get('content-length') || 0);
     // Keep huge animated PFPs on R2 instead of bloating public/seed.
     if (len > 400_000) return url;
@@ -155,7 +163,7 @@ async function downloadAvatar(
     );
     return `/echo/seed/avatars/${fileName}`;
   } catch {
-    return url.startsWith(R2_PUBLIC) ? url : undefined;
+    return isR2PublicUrl(url) ? url : undefined;
   }
 }
 

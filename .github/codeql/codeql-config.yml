@@ -26,6 +26,23 @@ query-filters:
   - exclude:
       id: js/request-forgery
       problem.path: server/backend/src/services/linkUnfurl/linkUnfurlFetch.ts
+  # Local media paths are resolved via normalizeEchoUploadStorageKeyPath +
+  # assertUnderRoot/realpath containment before any fs sink; CodeQL still
+  # treats the validated absolute path as user-controlled.
+  - exclude:
+      id: js/path-injection
+      problem.path: server/media/src/localOrigin.ts
+  - exclude:
+      id: js/path-injection
+      problem.path: server/media/src/objectBuffer.ts
+  # SoftImage missing-state label is React text / aria-label only (escaped).
+  - exclude:
+      id: js/xss-through-dom
+      problem.path: clients/web-modern/src/media/SoftImage.tsx
+  # Stale insecure-randomness hit on a default-arg line with no Math.random.
+  - exclude:
+      id: js/insecure-randomness
+      problem.path: clients/web-modern/src/chat/MessageReactionsRow.tsx
 # Dev/operator scripts and tests are not production attack surface.
 paths-ignore:
   - '**/tests/**'
